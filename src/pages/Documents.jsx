@@ -1,8 +1,9 @@
-import { documents } from '../data/sampleData'
+import { useData } from '../context/dataContext'
 import { daysLeft, formatDate, formatDaysLeft, getDocumentStatus } from '../utils/dateUtils'
 import StatusBadge from '../components/ui/StatusBadge'
 
 function Documents() {
+    const { documents } = useData()
   return (
     <div>
       <h1 className="text-3xl font-bold">Dokumentet</h1>

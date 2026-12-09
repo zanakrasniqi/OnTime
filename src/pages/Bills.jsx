@@ -1,8 +1,9 @@
-import { bills } from '../data/sampleData'
+import { useData } from '../context/dataContext'
 import { formatDate, getBillDueDate, getBillStatus } from '../utils/dateUtils'
 import StatusBadge from '../components/ui/StatusBadge'
 
 function Bills() {
+    const { bills } = useData()
   return (
     <div>
       <h1 className="text-3xl font-bold">Faturat</h1>
