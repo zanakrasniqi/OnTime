@@ -1,4 +1,6 @@
 import { bills } from '../data/sampleData'
+import { formatDate, getBillDueDate, getBillStatus } from '../utils/dateUtils'
+import StatusBadge from '../components/ui/StatusBadge'
 
 function Bills() {
   return (
@@ -8,9 +10,13 @@ function Bills() {
 
       <ul className="mt-6 bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
         {bills.map((bill) => (
-          <li key={bill.id} className="flex justify-between px-6 py-4">
+          <li key={bill.id} className="grid grid-cols-4 items-center gap-4 px-6 py-4 text-sm">
             <span className="font-semibold">{bill.name}</span>
             <span>€{bill.amount.toFixed(2)}</span>
+            <span>{formatDate(getBillDueDate(bill.dueDay))}</span>
+            <span>
+              <StatusBadge status={getBillStatus(bill)} />
+            </span>
           </li>
         ))}
       </ul>
