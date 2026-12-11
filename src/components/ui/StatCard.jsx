@@ -1,3 +1,5 @@
+import StatCard from '../components/ui/StatCard'
+
 const tones = {
   default: 'text-ink',
   success: 'text-green-800',
