@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { Clock } from 'lucide-react'
+import { Clock, Plus } from 'lucide-react'
+import AddNewModal from './AddNewModal'
 
 const links = [
   { to: '/', label: 'Ballina' },
@@ -9,13 +11,15 @@ const links = [
 ]
 
 function Header() {
+  const [isAddOpen, setIsAddOpen] = useState(false)
+
   return (
     <header className="bg-white border-b border-gray-200">
       <div className="max-w-6xl mx-auto px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-2 text-xl font-bold text-brand">
-  <Clock size={26} strokeWidth={2.2} />
-  OnTime
-</div>
+        <div className="flex items-center gap-2 text-xl font-bold text-brand">
+          <Clock size={26} strokeWidth={2.2} />
+          OnTime
+        </div>
 
         <nav className="flex flex-wrap gap-2">
           {links.map((link) => (
@@ -34,10 +38,17 @@ function Header() {
           ))}
         </nav>
 
-        <button className="bg-brand text-white text-sm font-semibold px-5 py-3 rounded-md hover:opacity-90 cursor-pointer">
-          + Shto të ri
+        <button
+          type="button"
+          onClick={() => setIsAddOpen(true)}
+          className="inline-flex items-center gap-1.5 bg-brand text-white text-sm font-semibold px-5 py-3 rounded-md hover:opacity-90 cursor-pointer"
+        >
+          <Plus size={16} />
+          Shto të ri
         </button>
       </div>
+
+      {isAddOpen && <AddNewModal onClose={() => setIsAddOpen(false)} />}
     </header>
   )
 }
