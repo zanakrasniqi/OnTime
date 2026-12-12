@@ -1,3 +1,13 @@
+export const MONTH_NAMES = [
+  'Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor',
+  'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor',
+]
+
+export const MONTH_SHORT = [
+  'Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer',
+  'Korr', 'Gush', 'Sht', 'Tet', 'Nën', 'Dhj',
+]
+
 // E kthen tekstin "2026-12-01" në datë (pa probleme me zonën kohore)
 export function parseDate(dateString) {
   const [year, month, day] = dateString.split('-').map(Number)
@@ -5,9 +15,20 @@ export function parseDate(dateString) {
 }
 
 // Data e sotme në mesnatë, që llogaritjet me qenë të sakta
-function today() {
+export function today() {
   const now = new Date()
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
+}
+
+// (2026, 11, 5) → "2026-12-05"  (muaji fillon nga 0, si te Date)
+export function toDateString(year, monthIndex, day) {
+  const month = String(monthIndex + 1).padStart(2, '0')
+  return `${year}-${month}-${String(day).padStart(2, '0')}`
+}
+
+// Çelësi i muajit, p.sh. "2026-12". Me të ruajmë cilat fatura janë paguar në cilin muaj
+export function monthKey(date = today()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
 // Sa ditë kanë mbetur deri në një datë (negativ = ka kaluar)
@@ -31,6 +52,14 @@ export function formatDaysLeft(days) {
   return `${days} ditë`
 }
 
+// Përshëndetja sipas orës
+export function getGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Mirëmëngjes'
+  if (hour < 18) return 'Mirëdita'
+  return 'Mirëmbrëma'
+}
+
 // Statusi i dokumentit sipas ditëve të mbetura
 export function getDocumentStatus(expiryDate) {
   const days = daysLeft(expiryDate)
@@ -39,17 +68,19 @@ export function getDocumentStatus(expiryDate) {
   return { key: 'ok', label: 'Në rregull' }
 }
 
-// Data e faturës në këtë muaj (p.sh. dueDay 15 → "2026-12-15")
-export function getBillDueDate(dueDay) {
-  const now = today()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(dueDay).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
+// Data e faturës në muajin e dhënë (p.sh. dueDay 15 → "2026-12-15")
+export function getBillDueDate(dueDay, date = today()) {
+  return toDateString(date.getFullYear(), date.getMonth(), dueDay)
 }
 
-// Statusi i faturës
+// A është paguar fatura në këtë muaj?
+export function isBillPaid(bill, key = monthKey()) {
+  return (bill.paidMonths ?? []).includes(key)
+}
+
+// Statusi i faturës për muajin aktual
 export function getBillStatus(bill) {
-  if (bill.paid) return { key: 'paid', label: 'E paguar' }
+  if (isBillPaid(bill)) return { key: 'paid', label: 'E paguar' }
   const days = daysLeft(getBillDueDate(bill.dueDay))
   if (days < 0) return { key: 'expired', label: 'E vonuar' }
   if (days === 0) return { key: 'soon', label: 'Sot' }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { DataContext } from './dataContext'
 import { documents as sampleDocuments, bills as sampleBills } from '../data/sampleData'
+import { monthKey } from '../utils/dateUtils'
 
 // Lexon nga localStorage; nëse s'ka asgjë, përdor të dhënat shembull
 function load(key, fallback) {
@@ -12,9 +13,22 @@ function load(key, fallback) {
   }
 }
 
+// Të dhënat e vjetra (me `paid: true/false`) i kthejmë në formatin e ri me `paidMonths`
+function normalizeBill(bill) {
+  if (Array.isArray(bill.paidMonths)) return bill
+  const { paid, ...rest } = bill
+  return { ...rest, paidMonths: paid ? [monthKey()] : [] }
+}
+
+function normalizeDocument(doc) {
+  return Array.isArray(doc.checklist) ? doc : { ...doc, checklist: [] }
+}
+
 function DataProvider({ children }) {
-  const [documents, setDocuments] = useState(() => load('ontime-documents', sampleDocuments))
-  const [bills, setBills] = useState(() => load('ontime-bills', sampleBills))
+  const [documents, setDocuments] = useState(() =>
+    load('ontime-documents', sampleDocuments).map(normalizeDocument)
+  )
+  const [bills, setBills] = useState(() => load('ontime-bills', sampleBills).map(normalizeBill))
 
   // Sa herë ndryshojnë të dhënat, ruhen automatikisht
   useEffect(() => {
@@ -27,40 +41,57 @@ function DataProvider({ children }) {
 
   // ---- Dokumentet ----
   function addDocument({ name, expiryDate }) {
-    setDocuments((prev) => [...prev, { id: Date.now(), name, expiryDate, checklist: [] }])
+    const id = Date.now()
+    setDocuments((prev) => [...prev, { id, name, expiryDate, checklist: [] }])
+    return id
   }
 
   function deleteDocument(id) {
     setDocuments((prev) => prev.filter((doc) => doc.id !== id))
   }
 
-  function toggleChecklistItem(documentId, itemId) {
+  // Ndryshon vetëm checklist-ën e një dokumenti
+  function updateChecklist(documentId, update) {
     setDocuments((prev) =>
-      prev.map((doc) =>
-        doc.id !== documentId
-          ? doc
-          : {
-              ...doc,
-              checklist: doc.checklist.map((item) =>
-                item.id === itemId ? { ...item, done: !item.done } : item
-              ),
-            }
-      )
+      prev.map((doc) => (doc.id === documentId ? { ...doc, checklist: update(doc.checklist) } : doc))
     )
+  }
+
+  function addChecklistItem(documentId, label) {
+    updateChecklist(documentId, (list) => [...list, { id: Date.now(), label, done: false }])
+  }
+
+  function toggleChecklistItem(documentId, itemId) {
+    updateChecklist(documentId, (list) =>
+      list.map((item) => (item.id === itemId ? { ...item, done: !item.done } : item))
+    )
+  }
+
+  function deleteChecklistItem(documentId, itemId) {
+    updateChecklist(documentId, (list) => list.filter((item) => item.id !== itemId))
   }
 
   // ---- Faturat ----
   function addBill({ name, amount, dueDay }) {
-    setBills((prev) => [...prev, { id: Date.now(), name, amount, dueDay, paid: false }])
+    const id = Date.now()
+    setBills((prev) => [...prev, { id, name, amount, dueDay, paidMonths: [] }])
+    return id
   }
 
   function deleteBill(id) {
     setBills((prev) => prev.filter((bill) => bill.id !== id))
   }
 
-  function toggleBillPaid(id) {
+  // E shënon faturën si të paguar (ose të papaguar) për një muaj, si parazgjedhje muajin aktual
+  function toggleBillPaid(id, key = monthKey()) {
     setBills((prev) =>
-      prev.map((bill) => (bill.id === id ? { ...bill, paid: !bill.paid } : bill))
+      prev.map((bill) => {
+        if (bill.id !== id) return bill
+        const paidMonths = bill.paidMonths.includes(key)
+          ? bill.paidMonths.filter((month) => month !== key)
+          : [...bill.paidMonths, key]
+        return { ...bill, paidMonths }
+      })
     )
   }
 
@@ -69,7 +100,9 @@ function DataProvider({ children }) {
     bills,
     addDocument,
     deleteDocument,
+    addChecklistItem,
     toggleChecklistItem,
+    deleteChecklistItem,
     addBill,
     deleteBill,
     toggleBillPaid,

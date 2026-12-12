@@ -1,3 +1,5 @@
+import { monthKey } from '../utils/dateUtils'
+
 // Dokumentet që skadojnë (datat në format VVVV-MM-DD)
 export const documents = [
   {
@@ -17,20 +19,15 @@ export const documents = [
   { id: 5, name: 'Patentë shoferi', expiryDate: '2031-06-05', checklist: [] },
 ]
 
-// Faturat mujore (dueDay = dita e muajit kur duhet me u pagu)
+// Faturat mujore
+// dueDay = dita e muajit kur duhet me u pagu
+// paidMonths = muajt kur është paguar, p.sh. ["2026-12"]
 export const bills = [
-  { id: 1, name: 'Qiraja', amount: 60.0, dueDay: 5, paid: true },
-  { id: 2, name: 'Interneti', amount: 19.99, dueDay: 10, paid: false },
-  { id: 3, name: 'Rryma (KEDS)', amount: 48.0, dueDay: 15, paid: false },
-  { id: 4, name: 'Uji', amount: 14.51, dueDay: 20, paid: false },
+  { id: 1, name: 'Qiraja', amount: 60.0, dueDay: 5, paidMonths: [monthKey()] },
+  { id: 2, name: 'Interneti', amount: 19.99, dueDay: 10, paidMonths: [] },
+  { id: 3, name: 'Rryma (KEDS)', amount: 48.0, dueDay: 15, paidMonths: [] },
+  { id: 4, name: 'Uji', amount: 14.51, dueDay: 20, paidMonths: [] },
 ]
 
-// Totali i faturave për 6 muajt e fundit (për grafikun)
-export const monthlyTotals = [
-  { month: 'Korr', total: 128 },
-  { month: 'Gush', total: 135 },
-  { month: 'Sht', total: 131 },
-  { month: 'Tet', total: 139 },
-  { month: 'Nën', total: 150 },
-  { month: 'Dhj', total: 142.5 },
-]
+// Totali i faturave në 5 muajt e kaluar (për grafikun), nga më i vjetri te më i riu
+export const pastMonthTotals = [128, 135, 131, 139, 150]
