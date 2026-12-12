@@ -1,45 +1,83 @@
-import { Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
-import { daysLeft, formatDate, formatDaysLeft, getDocumentStatus } from '../utils/dateUtils'
-import StatusBadge from '../components/ui/StatusBadge'
+import { getDocumentStatus } from '../utils/dateUtils'
 import AddDocumentForm from '../components/documents/AddDocumentForm'
+import DocumentFilters from '../components/documents/DocumentFilters'
+import DocumentsTable from '../components/documents/DocumentsTable'
+import RenewalChecklist from '../components/documents/RenewalChecklist'
 
 function Documents() {
   const { documents, deleteDocument } = useData()
+  const [filter, setFilter] = useState('all')
+  const [selectedId, setSelectedId] = useState(null)
+  const [showForm, setShowForm] = useState(false)
 
-  // Renditi sipas datës: ato që skadojnë më herët dalin të parat
-  const sorted = [...documents].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))
+  // Renditi sipas datës dhe shto statusin te secili
+  const sorted = [...documents]
+    .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))
+    .map((doc) => ({ ...doc, statusKey: getDocumentStatus(doc.expiryDate).key }))
+
+  const counts = {
+    all: sorted.length,
+    ok: sorted.filter((doc) => doc.statusKey === 'ok').length,
+    soon: sorted.filter((doc) => doc.statusKey === 'soon').length,
+    expired: sorted.filter((doc) => doc.statusKey === 'expired').length,
+  }
+
+  const visible = filter === 'all' ? sorted : sorted.filter((doc) => doc.statusKey === filter)
+
+  // Nëse s'ke zgjedhë asnjë, shfaqet i pari që ka nevojë për vëmendje
+  const selected =
+    sorted.find((doc) => doc.id === selectedId) ??
+    sorted.find((doc) => doc.statusKey !== 'ok') ??
+    sorted[0] ??
+    null
+
+  function handleAdded(id) {
+    setShowForm(false)
+    setFilter('all')
+    setSelectedId(id)
+  }
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold">Dokumentet</h1>
-      <p className="text-muted mt-1">Të gjitha dokumentet e tua dhe kur skadojnë.</p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Dokumentet</h1>
+          <p className="text-muted mt-1">Të gjitha dokumentet e tua dhe kur skadojnë.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowForm((open) => !open)}
+          className="inline-flex items-center gap-2 bg-white border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
+        >
+          {showForm ? <X size={16} /> : <Plus size={16} />}
+          {showForm ? 'Mbyll' : 'Shto dokument'}
+        </button>
+      </div>
 
-      <AddDocumentForm />
-
-      {sorted.length === 0 ? (
-        <p className="mt-6 text-muted">Nuk ke asnjë dokument. Shto të parin më lart.</p>
-      ) : (
-        <ul className="mt-6 bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
-          {sorted.map((doc) => (
-            <li key={doc.id} className="grid grid-cols-[2fr_1fr_1fr_1.3fr_auto] items-center gap-4 px-6 py-4 text-sm">
-              <span className="font-semibold">{doc.name}</span>
-              <span>{formatDate(doc.expiryDate)}</span>
-              <span className="text-muted">{formatDaysLeft(daysLeft(doc.expiryDate))}</span>
-              <span>
-                <StatusBadge status={getDocumentStatus(doc.expiryDate)} />
-              </span>
-              <button
-                onClick={() => deleteDocument(doc.id)}
-                aria-label={`Fshi ${doc.name}`}
-                className="p-2 rounded-md text-gray-500 hover:bg-red-50 hover:text-red-700 cursor-pointer"
-              >
-                <Trash2 size={18} />
-              </button>
-            </li>
-          ))}
-        </ul>
+      {showForm && (
+        <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <AddDocumentForm onAdded={handleAdded} />
+        </div>
       )}
+
+      <DocumentFilters value={filter} counts={counts} onChange={setFilter} />
+
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex-[999_1_560px] min-w-0">
+          <DocumentsTable
+            documents={visible}
+            selectedId={selected?.id}
+            onSelect={setSelectedId}
+            onDelete={deleteDocument}
+          />
+        </div>
+        <div className="flex-[1_1_300px]">
+          <RenewalChecklist key={selected?.id} document={selected} />
+        </div>
+      </div>
     </div>
   )
 }
