@@ -1,70 +1,70 @@
-import { Check, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
-import { formatDate, getBillDueDate, getBillStatus } from '../utils/dateUtils'
-import StatusBadge from '../components/ui/StatusBadge'
+import { pastMonthTotals } from '../data/sampleData'
+import { MONTH_SHORT, isBillPaid, today } from '../utils/dateUtils'
 import StatCard from '../components/ui/StatCard'
 import AddBillForm from '../components/bills/AddBillForm'
+import BillsTable from '../components/bills/BillsTable'
+import MonthlyChart from '../components/bills/MonthlyChart'
 
 function Bills() {
   const { bills, deleteBill, toggleBillPaid } = useData()
+  const [showForm, setShowForm] = useState(false)
 
   // Renditi sipas ditës së pagesës
   const sorted = [...bills].sort((a, b) => a.dueDay - b.dueDay)
 
-  // Llogaritjet
+  // Llogaritjet për muajin aktual
   const total = bills.reduce((sum, bill) => sum + bill.amount, 0)
-  const paid = bills.filter((bill) => bill.paid).reduce((sum, bill) => sum + bill.amount, 0)
+  const paid = bills.filter((bill) => isBillPaid(bill)).reduce((sum, bill) => sum + bill.amount, 0)
   const unpaid = total - paid
 
-  return (
-    <div>
-      <h1 className="text-3xl font-bold">Faturat</h1>
-      <p className="text-muted mt-1">Pagesat mujore, afatet dhe sa po shpenzon.</p>
+  // Grafiku: 5 muajt e kaluar + muaji aktual (live)
+  const now = today()
+  const history = pastMonthTotals.map((monthTotal, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - (pastMonthTotals.length - index), 1)
+    return { label: MONTH_SHORT[date.getMonth()], total: monthTotal }
+  })
+  history.push({ label: MONTH_SHORT[now.getMonth()], total, current: true })
 
-      {/* Përmbledhja  ← KËTU ËSHTË */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Faturat</h1>
+          <p className="text-muted mt-1">Pagesat mujore, afatet dhe sa po shpenzon.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowForm((open) => !open)}
+          className="inline-flex items-center gap-2 bg-white border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
+        >
+          {showForm ? <X size={16} /> : <Plus size={16} />}
+          {showForm ? 'Mbyll' : 'Shto faturë'}
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <AddBillForm onAdded={() => setShowForm(false)} />
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard label="Totali i muajit" value={`€${total.toFixed(2)}`} />
         <StatCard label="Të paguara" value={`€${paid.toFixed(2)}`} tone="success" />
         <StatCard label="Për t'u paguar" value={`€${unpaid.toFixed(2)}`} tone="warning" />
       </div>
 
-      <AddBillForm />
-
-      {sorted.length === 0 ? (
-        <p className="mt-6 text-muted">Nuk ke asnjë faturë. Shto të parën më lart.</p>
-      ) : (
-        <ul className="mt-6 bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
-          {sorted.map((bill) => (
-            <li key={bill.id} className="grid grid-cols-[2fr_1fr_1fr_1.3fr_auto] items-center gap-4 px-6 py-4 text-sm">
-              <span className="font-semibold">{bill.name}</span>
-              <span>€{bill.amount.toFixed(2)}</span>
-              <span>{formatDate(getBillDueDate(bill.dueDay))}</span>
-              <span>
-                <StatusBadge status={getBillStatus(bill)} />
-              </span>
-              <div className="flex gap-1">
-                <button
-                  onClick={() => toggleBillPaid(bill.id)}
-                  aria-label={bill.paid ? `Shëno ${bill.name} si të papaguar` : `Shëno ${bill.name} si të paguar`}
-                  title={bill.paid ? 'Shëno si të papaguar' : 'Shëno si të paguar'}
-                  className={`p-2 rounded-md cursor-pointer ${
-                    bill.paid ? 'text-green-700 bg-green-50' : 'text-gray-500 hover:bg-green-50 hover:text-green-700'
-                  }`}
-                >
-                  <Check size={18} />
-                </button>
-                <button
-                  onClick={() => deleteBill(bill.id)}
-                  aria-label={`Fshi ${bill.name}`}
-                  className="p-2 rounded-md text-gray-500 hover:bg-red-50 hover:text-red-700 cursor-pointer"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex-[999_1_560px] min-w-0">
+          <BillsTable bills={sorted} onTogglePaid={toggleBillPaid} onDelete={deleteBill} />
+        </div>
+        <div className="flex-[1_1_300px]">
+          <MonthlyChart history={history} />
+        </div>
+      </div>
     </div>
   )
 }
