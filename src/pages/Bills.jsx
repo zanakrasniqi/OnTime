@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
+import { useAuth } from '../context/authContext'
 import { pastMonthTotals } from '../data/sampleData'
 import { MONTH_SHORT, isBillPaid, today } from '../utils/dateUtils'
 import StatCard from '../components/ui/StatCard'
@@ -11,6 +12,7 @@ import MonthlyChart from '../components/bills/MonthlyChart'
 function Bills() {
   const { bills, deleteBill, toggleBillPaid } = useData()
   const [showForm, setShowForm] = useState(false)
+  const { requireAuth } = useAuth()
 
   // Renditi sipas ditës së pagesës
   const sorted = [...bills].sort((a, b) => a.dueDay - b.dueDay)
@@ -37,7 +39,7 @@ function Bills() {
         </div>
         <button
           type="button"
-          onClick={() => setShowForm((open) => !open)}
+          onClick={() => (showForm ? setShowForm(false) : requireAuth(() => setShowForm(true)))}
           className="inline-flex items-center gap-2 bg-white border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
         >
           {showForm ? <X size={16} /> : <Plus size={16} />}

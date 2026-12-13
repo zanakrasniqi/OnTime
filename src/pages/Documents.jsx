@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
+import { useAuth } from '../context/authContext'
 import { getDocumentStatus } from '../utils/dateUtils'
 import AddDocumentForm from '../components/documents/AddDocumentForm'
 import DocumentFilters from '../components/documents/DocumentFilters'
@@ -12,6 +13,7 @@ function Documents() {
   const [filter, setFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const { requireAuth } = useAuth()
 
   // Renditi sipas datës dhe shto statusin te secili
   const sorted = [...documents]
@@ -49,7 +51,7 @@ function Documents() {
         </div>
         <button
           type="button"
-          onClick={() => setShowForm((open) => !open)}
+          onClick={() => (showForm ? setShowForm(false) : requireAuth(() => setShowForm(true)))}
           className="inline-flex items-center gap-2 bg-white border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
         >
           {showForm ? <X size={16} /> : <Plus size={16} />}
