@@ -8,7 +8,7 @@ const styles = {
 
 function StatusBadge({ status }) {
   return (
-    <span className={`inline-block text-sm font-semibold px-3 py-1.5 rounded-full ${styles[status.key]}`}>
+    <span className={`inline-block whitespace-nowrap text-sm font-semibold px-3 py-1.5 rounded-full ${styles[status.key]}`}>
       {status.label}
     </span>
   )

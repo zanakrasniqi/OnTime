@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useData } from '../../context/dataContext'
+import { todayString } from '../../utils/dateUtils'
 
 function AddBillForm({ onAdded }) {
   const { addBill } = useData()
@@ -7,6 +8,7 @@ function AddBillForm({ onAdded }) {
   const [name, setName] = useState('')
   const [amount, setAmount] = useState('')
   const [dueDay, setDueDay] = useState('')
+  const [startDate, setStartDate] = useState(todayString)
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -16,11 +18,13 @@ function AddBillForm({ onAdded }) {
     if (!name.trim() || isNaN(amountNumber) || amountNumber <= 0) return
     // Deri në 28, sepse shkurti ka vetëm 28 ditë
     if (isNaN(dayNumber) || dayNumber < 1 || dayNumber > 28) return
+    if (!startDate) return
 
-    const newId = addBill({ name: name.trim(), amount: amountNumber, dueDay: dayNumber })
+    const newId = addBill({ name: name.trim(), amount: amountNumber, dueDay: dayNumber, startDate })
     setName('')
     setAmount('')
     setDueDay('')
+    setStartDate(todayString())
     onAdded?.(newId)
   }
 
@@ -64,6 +68,18 @@ function AddBillForm({ onAdded }) {
           value={dueDay}
           onChange={(e) => setDueDay(e.target.value)}
           placeholder="15"
+          required
+          className="border border-gray-300 rounded-md px-3 py-2.5"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-start`} className="text-sm font-medium">Fillon më</label>
+        <input
+          id={`${id}-start`}
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
           required
           className="border border-gray-300 rounded-md px-3 py-2.5"
         />

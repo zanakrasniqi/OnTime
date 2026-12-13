@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useData } from '../../context/dataContext'
-import { getDocumentStatus } from '../../utils/dateUtils'
+import { formatDate, getDocumentStatus } from '../../utils/dateUtils'
 
 const toneClasses = {
   expired: 'text-red-700',
@@ -38,7 +38,11 @@ function RenewalChecklist({ document }) {
         {status.label}
       </div>
       <h2 className="mt-1 text-lg font-semibold">{document.name}</h2>
-      <p className="mt-1 text-sm text-muted">Çka të duhet për ripërtëritje:</p>
+      <p className="mt-1 text-sm text-muted">
+        {document.issueDate && <>Lëshuar më {formatDate(document.issueDate)} · </>}
+        Skadon më {formatDate(document.expiryDate)}
+      </p>
+      <p className="mt-3 text-sm font-medium">Çka të duhet për ripërtëritje:</p>
 
       {total === 0 ? (
         <p className="mt-4 text-sm text-muted">

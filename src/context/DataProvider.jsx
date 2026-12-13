@@ -40,9 +40,9 @@ function DataProvider({ children }) {
   }, [bills])
 
   // ---- Dokumentet ----
-  function addDocument({ name, expiryDate }) {
+  function addDocument({ name, issueDate, expiryDate }) {
     const id = Date.now()
-    setDocuments((prev) => [...prev, { id, name, expiryDate, checklist: [] }])
+    setDocuments((prev) => [...prev, { id, name, issueDate, expiryDate, checklist: [] }])
     return id
   }
 
@@ -72,9 +72,9 @@ function DataProvider({ children }) {
   }
 
   // ---- Faturat ----
-  function addBill({ name, amount, dueDay }) {
+  function addBill({ name, amount, dueDay, startDate }) {
     const id = Date.now()
-    setBills((prev) => [...prev, { id, name, amount, dueDay, paidMonths: [] }])
+    setBills((prev) => [...prev, { id, name, amount, dueDay, startDate, paidMonths: [] }])
     return id
   }
 
