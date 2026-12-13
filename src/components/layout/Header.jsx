@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import { Clock } from 'lucide-react'
+import { Clock, LogOut } from 'lucide-react'
+import { useAuth } from '../../context/authContext'
 
 const links = [
   { to: '/', label: 'Ballina' },
@@ -9,6 +10,8 @@ const links = [
 ]
 
 function Header() {
+  const { user, logout } = useAuth()
+
   return (
     <header className="bg-white border-b border-gray-200">
       <div className="max-w-6xl mx-auto px-8 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -34,24 +37,40 @@ function Header() {
           ))}
         </nav>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <NavLink
-            to="/kycu"
-            className={({ isActive }) =>
-              `px-4 py-3 rounded-md text-sm font-semibold text-brand ${isActive ? 'bg-brand-light' : 'hover:bg-brand-light'}`
-            }
-          >
-            Kyçu
-          </NavLink>
-          <NavLink
-            to="/regjistrohu"
-            className={({ isActive }) =>
-              `px-4 py-2.5 rounded-md text-sm font-semibold border border-brand text-brand ${isActive ? 'bg-brand-light' : 'hover:bg-brand-light'}`
-            }
-          >
-            Regjistrohu
-          </NavLink>
-        </div>
+        {user ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm text-muted">
+              Përshëndetje, <span className="font-semibold text-ink">{user.name}</span>
+            </span>
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-sm font-semibold border border-gray-300 text-ink hover:bg-gray-50 cursor-pointer"
+            >
+              <LogOut size={16} />
+              Dil
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <NavLink
+              to="/kycu"
+              className={({ isActive }) =>
+                `px-4 py-3 rounded-md text-sm font-semibold text-brand ${isActive ? 'bg-brand-light' : 'hover:bg-brand-light'}`
+              }
+            >
+              Kyçu
+            </NavLink>
+            <NavLink
+              to="/regjistrohu"
+              className={({ isActive }) =>
+                `px-4 py-2.5 rounded-md text-sm font-semibold border border-brand text-brand ${isActive ? 'bg-brand-light' : 'hover:bg-brand-light'}`
+              }
+            >
+              Regjistrohu
+            </NavLink>
+          </div>
+        )}
       </div>
     </header>
   )
