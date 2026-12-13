@@ -38,14 +38,35 @@ function Header() {
           ))}
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setIsAddOpen(true)}
-          className="inline-flex items-center gap-1.5 bg-brand text-white text-sm font-semibold px-5 py-3 rounded-md hover:opacity-90 cursor-pointer"
-        >
-          <Plus size={16} />
-          Shto të ri
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="inline-flex items-center gap-1.5 bg-brand text-white text-sm font-semibold px-5 py-3 rounded-md hover:opacity-90 cursor-pointer"
+          >
+            <Plus size={16} />
+            Shto të ri
+          </button>
+
+          <span className="mx-1 h-6 w-px bg-gray-200" aria-hidden="true" />
+
+          <NavLink
+            to="/kycu"
+            className={({ isActive }) =>
+              `px-4 py-3 rounded-md text-sm font-semibold text-brand ${isActive ? 'bg-brand-light' : 'hover:bg-brand-light'}`
+            }
+          >
+            Kyçu
+          </NavLink>
+          <NavLink
+            to="/regjistrohu"
+            className={({ isActive }) =>
+              `px-4 py-2.5 rounded-md text-sm font-semibold border border-brand text-brand ${isActive ? 'bg-brand-light' : 'hover:bg-brand-light'}`
+            }
+          >
+            Regjistrohu
+          </NavLink>
+        </div>
       </div>
 
       {isAddOpen && <AddNewModal onClose={() => setIsAddOpen(false)} />}
