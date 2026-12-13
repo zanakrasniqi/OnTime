@@ -18,9 +18,9 @@ function AddNewButton() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3.5 text-sm font-semibold text-white shadow-lg hover:opacity-90 cursor-pointer"
+        className="fixed bottom-12 right-8 z-40 inline-flex items-center gap-2.5 rounded-full bg-brand px-7 py-4 text-base font-semibold text-white shadow-lg hover:opacity-90 cursor-pointer"
       >
-        <Plus size={18} />
+        <Plus size={22} />
         Shto të ri
       </button>
 
