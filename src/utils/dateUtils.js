@@ -20,6 +20,12 @@ export function today() {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
 }
 
+// Data e sotme si tekst, p.sh. "2026-12-14" (vlera parazgjedhje për fushat e datës)
+export function todayString() {
+  const now = today()
+  return toDateString(now.getFullYear(), now.getMonth(), now.getDate())
+}
+
 // (2026, 11, 5) → "2026-12-05"  (muaji fillon nga 0, si te Date)
 export function toDateString(year, monthIndex, day) {
   const month = String(monthIndex + 1).padStart(2, '0')
@@ -84,6 +90,7 @@ export function getBillStatus(bill) {
   const days = daysLeft(getBillDueDate(bill.dueDay))
   if (days < 0) return { key: 'expired', label: 'E vonuar' }
   if (days === 0) return { key: 'soon', label: 'Sot' }
+  if (days === 1) return { key: 'soon', label: 'Nesër' }
   if (days <= 10) return { key: 'soon', label: `Për ${days} ditë` }
   return { key: 'upcoming', label: `Për ${days} ditë` }
 }

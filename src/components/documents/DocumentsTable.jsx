@@ -2,14 +2,15 @@ import { Trash2 } from 'lucide-react'
 import StatusBadge from '../ui/StatusBadge'
 import { daysLeft, formatDate, formatDaysLeft, getDocumentStatus } from '../../utils/dateUtils'
 
-const columns = 'grid grid-cols-[2fr_1.2fr_1fr_1.3fr_44px] items-center gap-4'
+const columns = 'grid grid-cols-[1.8fr_1.1fr_1.1fr_1fr_1.3fr_44px] items-center gap-4'
 
 function DocumentsTable({ documents, selectedId, onSelect, onDelete }) {
   return (
     <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-      <div className="min-w-[600px]">
+      <div className="min-w-[700px]">
         <div className={`${columns} px-6 py-3 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-muted`}>
           <div>Dokumenti</div>
+          <div>Lëshuar më</div>
           <div>Skadon më</div>
           <div>Ditë të mbetura</div>
           <div>Statusi</div>
@@ -34,6 +35,7 @@ function DocumentsTable({ documents, selectedId, onSelect, onDelete }) {
                 >
                   {doc.name}
                 </button>
+                <span className="text-muted">{doc.issueDate ? formatDate(doc.issueDate) : '—'}</span>
                 <span>{formatDate(doc.expiryDate)}</span>
                 <span className="text-muted">{formatDaysLeft(daysLeft(doc.expiryDate))}</span>
                 <span>
