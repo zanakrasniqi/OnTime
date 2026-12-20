@@ -10,7 +10,7 @@ function AddDocumentForm({ onAdded }) {
   const [expiryDate, setExpiryDate] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     if (!name.trim() || !issueDate || !expiryDate) return
     // Formati VVVV-MM-DD krahasohet saktë si tekst
@@ -19,7 +19,9 @@ function AddDocumentForm({ onAdded }) {
       return
     }
 
-    const newId = addDocument({ name: name.trim(), issueDate, expiryDate })
+    const newId = await addDocument({ name: name.trim(), issueDate, expiryDate })
+    if (newId === null) return // gabimi shfaqet nga DataProvider
+
     setName('')
     setIssueDate(todayString())
     setExpiryDate('')

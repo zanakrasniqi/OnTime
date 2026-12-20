@@ -10,7 +10,7 @@ function AddBillForm({ onAdded }) {
   const [dueDay, setDueDay] = useState('')
   const [startDate, setStartDate] = useState(todayString)
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const amountNumber = parseFloat(amount)
     const dayNumber = parseInt(dueDay, 10)
@@ -20,7 +20,9 @@ function AddBillForm({ onAdded }) {
     if (isNaN(dayNumber) || dayNumber < 1 || dayNumber > 28) return
     if (!startDate) return
 
-    const newId = addBill({ name: name.trim(), amount: amountNumber, dueDay: dayNumber, startDate })
+    const newId = await addBill({ name: name.trim(), amount: amountNumber, dueDay: dayNumber, startDate })
+    if (newId === null) return // gabimi shfaqet nga DataProvider
+
     setName('')
     setAmount('')
     setDueDay('')
