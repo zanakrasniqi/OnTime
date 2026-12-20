@@ -1,15 +1,23 @@
 import { Outlet } from 'react-router-dom'
+import { useData } from '../../context/dataContext'
 import Header from './Header'
 import AddNewButton from './AddNewButton'
 import ReminderBanner from './ReminderBanner'
 
 function Layout() {
+  const { loading, error } = useData()
+
   return (
     <div className="min-h-screen bg-page text-ink">
       <Header />
       <ReminderBanner />
       <main className="max-w-6xl mx-auto px-8 pt-8 pb-28">
-        <Outlet />
+        {error && (
+          <p role="alert" className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </p>
+        )}
+        {loading ? <p className="text-muted">Duke i ngarku të dhënat…</p> : <Outlet />}
       </main>
       <AddNewButton />
     </div>

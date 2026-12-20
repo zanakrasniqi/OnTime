@@ -1,68 +1,76 @@
 import { useEffect, useState } from 'react'
 import { AuthContext } from './authContext'
+import { api } from '../api/client'
 import { createSalt, hashPassword, normalizeEmail } from '../utils/authUtils'
 import AuthModal from '../components/auth/AuthModal'
 
-const USERS_KEY = 'ontime-users'
+// Në localStorage mbajmë vetëm id-në e përdoruesit të kyçur (sesionin).
+// Vetë përdoruesit ruhen te db.json, te "users".
 const SESSION_KEY = 'ontime-session'
 
-function loadUsers() {
-  try {
-    return JSON.parse(localStorage.getItem(USERS_KEY)) ?? []
-  } catch {
-    return []
-  }
+// Përdoruesi pa salt dhe hash: këto s'i duhen ndërfaqes
+function publicUser(account) {
+  return { id: account.id, name: account.name, email: account.email }
 }
 
 function AuthProvider({ children }) {
-  const [users, setUsers] = useState(loadUsers)
-  const [userId, setUserId] = useState(() => localStorage.getItem(SESSION_KEY))
+  const [user, setUser] = useState(null)
   // Kur dikush pa llogari klikon "Shto", ruajmë çka deshi me bo, që me e bo pas kyçjes
   const [pendingAction, setPendingAction] = useState(null)
 
+  // Nëse ke qenë i kyçur më herët, e marrim përdoruesin nga serveri
   useEffect(() => {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users))
-  }, [users])
+    const savedId = localStorage.getItem(SESSION_KEY)
+    if (!savedId) return
+    api
+      .get(`/users/${savedId}`)
+      .then((account) => setUser(publicUser(account)))
+      .catch(() => localStorage.removeItem(SESSION_KEY))
+  }, [])
 
-  useEffect(() => {
-    if (userId) localStorage.setItem(SESSION_KEY, userId)
-    else localStorage.removeItem(SESSION_KEY)
-  }, [userId])
-
-  // Përdoruesi aktual, pa hash-in e fjalëkalimit
-  const account = users.find((u) => u.id === userId)
-  const user = account ? { id: account.id, name: account.name, email: account.email } : null
+  function startSession(account) {
+    localStorage.setItem(SESSION_KEY, account.id)
+    setUser(publicUser(account))
+  }
 
   async function register({ name, email, password }) {
-    const cleanEmail = normalizeEmail(email)
-    if (users.some((u) => u.email === cleanEmail)) {
-      return { ok: false, error: 'Ky email është i regjistruar. Kyçu me të.' }
+    try {
+      const cleanEmail = normalizeEmail(email)
+      const existing = await api.get(`/users?email=${encodeURIComponent(cleanEmail)}`)
+      if (existing.length > 0) {
+        return { ok: false, error: 'Ky email është i regjistruar. Kyçu me të.' }
+      }
+
+      const salt = createSalt()
+      const passwordHash = await hashPassword(password, salt)
+      const created = await api.post('/users', { name: name.trim(), email: cleanEmail, salt, passwordHash })
+      startSession(created)
+      return { ok: true }
+    } catch {
+      return { ok: false, error: 'Serveri nuk po përgjigjet. Provo përsëri.' }
     }
-
-    const salt = createSalt()
-    const passwordHash = await hashPassword(password, salt)
-    const newUser = { id: crypto.randomUUID(), name: name.trim(), email: cleanEmail, salt, passwordHash }
-
-    setUsers((prev) => [...prev, newUser])
-    setUserId(newUser.id)
-    return { ok: true }
   }
 
   async function login({ email, password }) {
-    const found = users.find((u) => u.email === normalizeEmail(email))
-    // I njëjti mesazh për të dy rastet, që mos me zbulu cilat email-e ekzistojnë
-    const wrong = { ok: false, error: 'Email ose fjalëkalim i gabuar.' }
-    if (!found) return wrong
+    try {
+      const [found] = await api.get(`/users?email=${encodeURIComponent(normalizeEmail(email))}`)
+      // I njëjti mesazh për të dy rastet, që mos me zbulu cilat email-e ekzistojnë
+      const wrong = { ok: false, error: 'Email ose fjalëkalim i gabuar.' }
+      if (!found) return wrong
 
-    const passwordHash = await hashPassword(password, found.salt)
-    if (passwordHash !== found.passwordHash) return wrong
+      const passwordHash = await hashPassword(password, found.salt)
+      if (passwordHash !== found.passwordHash) return wrong
 
-    setUserId(found.id)
-    return { ok: true }
+      startSession(found)
+      return { ok: true }
+    } catch {
+      return { ok: false, error: 'Serveri nuk po përgjigjet. Provo përsëri.' }
+    }
   }
 
   function logout() {
-    setUserId(null)
+    localStorage.removeItem(SESSION_KEY)
+    setUser(null)
   }
 
   // E ekzekuton veprimin nëse je i kyçur; përndryshe hap dritaren e kyçjes
