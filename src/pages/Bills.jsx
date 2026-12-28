@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
 import { useAuth } from '../context/authContext'
+import { ACTION_COSTS } from '../utils/subscription'
 import { MONTH_SHORT, isBillPaid, monthKey, today } from '../utils/dateUtils'
 import StatCard from '../components/ui/StatCard'
 import AddBillForm from '../components/bills/AddBillForm'
@@ -14,7 +15,7 @@ function Bills() {
   const [showForm, setShowForm] = useState(false)
   // Fatura që po pret konfirmimin për fshirje
   const [toDelete, setToDelete] = useState(null)
-  const { requireAuth } = useAuth()
+  const { requireAuth, trackSpending } = useAuth()
 
   // Renditi sipas ditës së pagesës
   const sorted = [...bills].sort((a, b) => a.dueDay - b.dueDay)
@@ -55,7 +56,10 @@ function Bills() {
 
       {showForm && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <AddBillForm onAdded={() => setShowForm(false)} />
+          <AddBillForm onAdded={async () => {
+            await trackSpending(ACTION_COSTS.addBill)
+            setShowForm(false)
+          }} />
         </div>
       )}
 
