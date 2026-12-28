@@ -84,10 +84,17 @@ export function isBillPaid(bill, key = monthKey()) {
   return (bill.paidMonths ?? []).includes(key)
 }
 
+// A kishte fillu fatura deri në këtë datë? (fatura e shtuar më 28 s'është e vonuar për afatin e 12-të)
+export function billStartedBy(bill, dateString) {
+  return !bill.startDate || bill.startDate <= dateString
+}
+
 // Statusi i faturës për muajin aktual
 export function getBillStatus(bill) {
   if (isBillPaid(bill)) return { key: 'paid', label: 'E paguar' }
-  const days = daysLeft(getBillDueDate(bill.dueDay))
+  const dueDate = getBillDueDate(bill.dueDay)
+  if (!billStartedBy(bill, dueDate)) return { key: 'upcoming', label: 'Nga muaji tjetër' }
+  const days = daysLeft(dueDate)
   if (days < 0) return { key: 'expired', label: 'E vonuar' }
   if (days === 0) return { key: 'soon', label: 'Sot' }
   if (days === 1) return { key: 'soon', label: 'Nesër' }

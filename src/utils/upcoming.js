@@ -1,4 +1,4 @@
-import { daysLeft, formatDate, getBillDueDate, isBillPaid } from './dateUtils'
+import { billStartedBy, daysLeft, formatDate, getBillDueDate, isBillPaid } from './dateUtils'
 
 // Dokumentet dhe faturat e papaguara që skadojnë brenda `withinDays` ditëve
 // (përfshin edhe ato që kanë skaduar), të renditura sipas datës
@@ -24,10 +24,11 @@ export function getUpcomingItems(documents, bills, withinDays = 30) {
         type: 'bill',
         name: bill.name,
         days: daysLeft(dueDate),
+        started: billStartedBy(bill, dueDate),
         detail: `Faturë · €${bill.amount.toFixed(2)} · afati ${formatDate(dueDate)}`,
       }
     })
-    .filter((item) => item.days <= withinDays)
+    .filter((item) => item.days <= withinDays && item.started)
 
   return [...documentItems, ...billItems].sort((a, b) => a.days - b.days)
 }
