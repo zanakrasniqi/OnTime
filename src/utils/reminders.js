@@ -1,4 +1,4 @@
-import { daysLeft, formatDate, isBillPaid, monthKey, today, toDateString } from './dateUtils'
+import { billStartedBy, daysLeft, formatDate, isBillPaid, monthKey, today, toDateString } from './dateUtils'
 
 // Afatet që bien NESËR: dokumentet që skadojnë dhe faturat e papaguara
 export function getTomorrowReminders(documents, bills) {
@@ -15,7 +15,12 @@ export function getTomorrowReminders(documents, bills) {
 
   // Faturat i krahasojmë me ditën e nesërme, sepse nesër mund të jetë muaj tjetër (31 → 1)
   const billReminders = bills
-    .filter((bill) => bill.dueDay === tomorrow.getDate() && !isBillPaid(bill, monthKey(tomorrow)))
+    .filter(
+      (bill) =>
+        bill.dueDay === tomorrow.getDate() &&
+        billStartedBy(bill, tomorrowString) &&
+        !isBillPaid(bill, monthKey(tomorrow))
+    )
     .map((bill) => ({
       key: `bill-${bill.id}-${tomorrowString}`,
       text: `${bill.name} duhet me u pagu nesër (€${bill.amount.toFixed(2)})`,

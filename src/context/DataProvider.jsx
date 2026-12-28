@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DataContext } from './dataContext'
+import { useAuth } from './authContext'
 import { api } from '../api/client'
 import { monthKey } from '../utils/dateUtils'
 
@@ -13,21 +14,48 @@ function normalizeDocument(doc) {
 }
 
 function DataProvider({ children }) {
-  const [documents, setDocuments] = useState([])
-  const [bills, setBills] = useState([])
-  const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
+  const userId = user?.id ?? null
+
+  // Të dhënat ruhen bashkë me id-në e përdoruesit të cilit i përkasin
+  const [data, setData] = useState({ userId: null, documents: [], bills: [] })
   const [error, setError] = useState('')
 
-  // Në hapjen e parë i marrim të dhënat nga json-server
+  // Sa herë kyçet një përdorues, i marrim VETËM dokumentet dhe faturat e tij
   useEffect(() => {
-    Promise.all([api.get('/documents'), api.get('/bills')])
+    if (!userId) return
+    let cancelled = false
+
+    Promise.all([api.get(`/documents?userId=${userId}`), api.get(`/bills?userId=${userId}`)])
       .then(([documentsFromServer, billsFromServer]) => {
-        setDocuments(documentsFromServer.map(normalizeDocument))
-        setBills(billsFromServer.map(normalizeBill))
+        if (cancelled) return
+        setError('')
+        setData({
+          userId,
+          documents: documentsFromServer.map(normalizeDocument),
+          bills: billsFromServer.map(normalizeBill),
+        })
       })
-      .catch(() => setError('Serveri nuk po përgjigjet. A e ke ndez me "npm run server"?'))
-      .finally(() => setLoading(false))
-  }, [])
+      .catch(() => {
+        if (cancelled) return
+        setError('Serveri nuk po përgjigjet. A e ke ndez me "npm run server"?')
+        setData({ userId, documents: [], bills: [] })
+      })
+
+    // Nëse përdoruesi ndërrohet para se me ardhë përgjigja, e injorojmë përgjigjen e vjetër
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
+  // Shfaqim të dhënat vetëm nëse i përkasin përdoruesit që është i kyçur tash
+  const isCurrentUser = userId !== null && data.userId === userId
+  const documents = isCurrentUser ? data.documents : []
+  const bills = isCurrentUser ? data.bills : []
+  const loading = userId !== null && !isCurrentUser
+
+  const setDocuments = (update) => setData((prev) => ({ ...prev, documents: update(prev.documents) }))
+  const setBills = (update) => setData((prev) => ({ ...prev, bills: update(prev.bills) }))
 
   // Çdo ndryshim: së pari te serveri, pastaj në ekran. Nëse dështon, shfaqet gabimi.
   async function save(action) {
@@ -46,7 +74,8 @@ function DataProvider({ children }) {
   // ---- Dokumentet ----
   function addDocument({ name, issueDate, expiryDate }) {
     return save(async () => {
-      const created = await api.post('/documents', { name, issueDate, expiryDate, checklist: [] })
+      // userId: dokumenti i përket përdoruesit që e shtoi
+      const created = await api.post('/documents', { userId, name, issueDate, expiryDate, checklist: [] })
       setDocuments((prev) => [...prev, created])
       return created.id
     })
@@ -86,7 +115,7 @@ function DataProvider({ children }) {
   // ---- Faturat ----
   function addBill({ name, amount, dueDay, startDate }) {
     return save(async () => {
-      const created = await api.post('/bills', { name, amount, dueDay, startDate, paidMonths: [] })
+      const created = await api.post('/bills', { userId, name, amount, dueDay, startDate, paidMonths: [] })
       setBills((prev) => [...prev, created])
       return created.id
     })

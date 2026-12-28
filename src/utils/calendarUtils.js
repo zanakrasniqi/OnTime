@@ -1,4 +1,4 @@
-import { daysLeft, getDocumentStatus, isBillPaid, monthKey, toDateString } from './dateUtils'
+import { billStartedBy, daysLeft, getDocumentStatus, isBillPaid, monthKey, toDateString } from './dateUtils'
 
 export const WEEKDAYS = ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die']
 
@@ -43,13 +43,16 @@ export function getMonthEvents(documents, bills, year, monthIndex) {
       status: getDocumentStatus(doc.expiryDate),
     }))
 
-  const billEvents = bills.map((bill) => ({
-    id: `bill-${bill.id}`,
-    day: bill.dueDay,
-    name: bill.name,
-    amount: bill.amount,
-    status: getBillStatusForMonth(bill, year, monthIndex),
-  }))
+  // Faturat shfaqen vetëm nga muaji kur kanë fillu
+  const billEvents = bills
+    .filter((bill) => billStartedBy(bill, toDateString(year, monthIndex, bill.dueDay)))
+    .map((bill) => ({
+      id: `bill-${bill.id}`,
+      day: bill.dueDay,
+      name: bill.name,
+      amount: bill.amount,
+      status: getBillStatusForMonth(bill, year, monthIndex),
+    }))
 
   return [...documentEvents, ...billEvents].sort((a, b) => a.day - b.day)
 }
