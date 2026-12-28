@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/authContext'
+import { useData } from '../../context/dataContext'
+import { ACTION_COSTS, canAddDocument, nextHigherTier } from '../../utils/subscription'
 import Modal from '../ui/Modal'
 import AddDocumentForm from '../documents/AddDocumentForm'
 import AddBillForm from '../bills/AddBillForm'
+import LimitReachedDialog from '../subscription/LimitReachedDialog'
 
 const types = [
   { key: 'document', label: 'Dokument' },
@@ -11,12 +15,28 @@ const types = [
 
 function AddNewModal({ onClose }) {
   const navigate = useNavigate()
+  const { user, trackSpending } = useAuth()
+  const { documents } = useData()
   const [type, setType] = useState('document')
 
-  // Pasi ruhet, mbyllet dhe të çon te faqja përkatëse
-  function handleAdded() {
+  // Nëse përdoruesi e ka arritur kufirin për dokumente, shfaqet ftesa për upgrade në vend të formës
+  const blockedByLimit = type === 'document' && !canAddDocument(user.tier, documents.length)
+
+  // Pasi ruhet, llogarisim shpenzimin, mbyllim dritaren dhe e çojmë te faqja përkatëse
+  async function handleAdded() {
+    await trackSpending(type === 'document' ? ACTION_COSTS.addDocument : ACTION_COSTS.addBill)
     onClose()
     navigate(type === 'document' ? '/dokumentet' : '/faturat')
+  }
+
+  if (blockedByLimit) {
+    return (
+      <LimitReachedDialog
+        currentTier={user.tier}
+        suggestedTier={nextHigherTier(user.tier) ?? user.tier}
+        onClose={onClose}
+      />
+    )
   }
 
   return (

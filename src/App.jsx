@@ -1,12 +1,15 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/layout/Layout'
 import RequireUser from './components/auth/RequireUser'
+import RequireAdmin from './components/auth/RequireAdmin'
 import Home from './pages/Home'
 import Documents from './pages/Documents'
 import Bills from './pages/Bills'
 import Calendar from './pages/Calendar'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Subscription from './pages/Subscription'
+import Admin from './pages/Admin'
 
 function App() {
   return (
@@ -20,6 +23,11 @@ function App() {
           <Route path="dokumentet" element={<Documents />} />
           <Route path="faturat" element={<Bills />} />
           <Route path="kalendari" element={<Calendar />} />
+          <Route path="oferta" element={<Subscription />} />
+        </Route>
+
+        <Route element={<RequireAdmin />}>
+          <Route path="admin" element={<Admin />} />
         </Route>
 
         <Route path="kycu" element={<Login />} />

@@ -4,14 +4,17 @@ import { useAuth } from '../../context/authContext'
 import Header from './Header'
 import AddNewButton from './AddNewButton'
 import ReminderBanner from './ReminderBanner'
+import UpgradeBanner from '../subscription/UpgradeBanner'
+import TierDowngradeNotice from '../subscription/TierDowngradeNotice'
 
 function Layout() {
   const { loading, error } = useData()
-  const { user, authLoading } = useAuth()
+  const { user, authLoading, recentDowngrade, clearRecentDowngrade } = useAuth()
 
   return (
     <div className="min-h-screen bg-page text-ink">
       <Header />
+      {user && <UpgradeBanner />}
       {user && <ReminderBanner />}
       <main className="max-w-6xl mx-auto px-8 pt-8 pb-28">
         {user && error && (
@@ -26,6 +29,9 @@ function Layout() {
         )}
       </main>
       {user && <AddNewButton />}
+      {user && recentDowngrade && (
+        <TierDowngradeNotice newTier={recentDowngrade} onClose={clearRecentDowngrade} />
+      )}
     </div>
   )
 }
