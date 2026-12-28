@@ -53,7 +53,7 @@ function BillsTable({ bills, onTogglePaid, onDelete }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDelete(bill.id)}
+                      onClick={() => onDelete(bill)}
                       aria-label={`Fshi ${bill.name}`}
                       className="p-2 rounded-md text-gray-500 hover:bg-red-50 hover:text-red-700 cursor-pointer"
                     >
