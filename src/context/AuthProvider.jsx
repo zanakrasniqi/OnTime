@@ -15,6 +15,8 @@ function publicUser(account) {
 
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  // A po e kontrollojmë ende sesionin e ruajtur? (që mos me shfaq faqen e gabuar për një moment)
+  const [authLoading, setAuthLoading] = useState(() => Boolean(localStorage.getItem(SESSION_KEY)))
   // Kur dikush pa llogari klikon "Shto", ruajmë çka deshi me bo, që me e bo pas kyçjes
   const [pendingAction, setPendingAction] = useState(null)
 
@@ -26,6 +28,7 @@ function AuthProvider({ children }) {
       .get(`/users/${savedId}`)
       .then((account) => setUser(publicUser(account)))
       .catch(() => localStorage.removeItem(SESSION_KEY))
+      .finally(() => setAuthLoading(false))
   }, [])
 
   function startSession(account) {
@@ -88,7 +91,7 @@ function AuthProvider({ children }) {
     action?.()
   }
 
-  const value = { user, register, login, logout, requireAuth }
+  const value = { user, authLoading, register, login, logout, requireAuth }
 
   return (
     <AuthContext.Provider value={value}>

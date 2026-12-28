@@ -7,12 +7,15 @@ import AddDocumentForm from '../components/documents/AddDocumentForm'
 import DocumentFilters from '../components/documents/DocumentFilters'
 import DocumentsTable from '../components/documents/DocumentsTable'
 import RenewalChecklist from '../components/documents/RenewalChecklist'
+import ConfirmDialog from '../components/ui/ConfirmDialog'
 
 function Documents() {
   const { documents, deleteDocument } = useData()
   const [filter, setFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  // Dokumenti që po pret konfirmimin për fshirje
+  const [toDelete, setToDelete] = useState(null)
   const { requireAuth } = useAuth()
 
   // Renditi sipas datës dhe shto statusin te secili
@@ -73,13 +76,23 @@ function Documents() {
             documents={visible}
             selectedId={selected?.id}
             onSelect={setSelectedId}
-            onDelete={deleteDocument}
+            onDelete={setToDelete}
           />
         </div>
         <div className="flex-[1_1_300px]">
           <RenewalChecklist key={selected?.id} document={selected} />
         </div>
       </div>
+
+      {toDelete && (
+        <ConfirmDialog
+          title="Fshi dokumentin"
+          message={`A je i sigurt që don me e fshi dokumentin "${toDelete.name}"? Ky veprim s'mund të kthehet mbrapsht.`}
+          confirmLabel="Po, fshije"
+          onConfirm={() => deleteDocument(toDelete.id)}
+          onClose={() => setToDelete(null)}
+        />
+      )}
     </div>
   )
 }

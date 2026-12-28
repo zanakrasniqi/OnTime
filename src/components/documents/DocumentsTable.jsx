@@ -43,7 +43,7 @@ function DocumentsTable({ documents, selectedId, onSelect, onDelete }) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => onDelete(doc.id)}
+                  onClick={() => onDelete(doc)}
                   aria-label={`Fshi ${doc.name}`}
                   className="p-2 rounded-md text-gray-500 hover:bg-red-50 hover:text-red-700 cursor-pointer"
                 >

@@ -8,10 +8,13 @@ import StatCard from '../components/ui/StatCard'
 import AddBillForm from '../components/bills/AddBillForm'
 import BillsTable from '../components/bills/BillsTable'
 import MonthlyChart from '../components/bills/MonthlyChart'
+import ConfirmDialog from '../components/ui/ConfirmDialog'
 
 function Bills() {
   const { bills, deleteBill, toggleBillPaid } = useData()
   const [showForm, setShowForm] = useState(false)
+  // Fatura që po pret konfirmimin për fshirje
+  const [toDelete, setToDelete] = useState(null)
   const { requireAuth } = useAuth()
 
   // Renditi sipas ditës së pagesës
@@ -61,12 +64,22 @@ function Bills() {
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex-[999_1_560px] min-w-0">
-          <BillsTable bills={sorted} onTogglePaid={toggleBillPaid} onDelete={deleteBill} />
+          <BillsTable bills={sorted} onTogglePaid={toggleBillPaid} onDelete={setToDelete} />
         </div>
         <div className="flex-[1_1_300px]">
           <MonthlyChart history={history} />
         </div>
       </div>
+
+      {toDelete && (
+        <ConfirmDialog
+          title="Fshi faturën"
+          message={`A je i sigurt që don me e fshi faturën "${toDelete.name}"? Ky veprim s'mund të kthehet mbrapsht.`}
+          confirmLabel="Po, fshije"
+          onConfirm={() => deleteBill(toDelete.id)}
+          onClose={() => setToDelete(null)}
+        />
+      )}
     </div>
   )
 }
