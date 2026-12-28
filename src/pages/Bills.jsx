@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
 import { useAuth } from '../context/authContext'
-import { pastMonthTotals } from '../data/sampleData'
-import { MONTH_SHORT, isBillPaid, today } from '../utils/dateUtils'
+import { MONTH_SHORT, isBillPaid, monthKey, today } from '../utils/dateUtils'
 import StatCard from '../components/ui/StatCard'
 import AddBillForm from '../components/bills/AddBillForm'
 import BillsTable from '../components/bills/BillsTable'
@@ -27,11 +26,15 @@ function Bills() {
 
   // Grafiku: 5 muajt e kaluar + muaji aktual (live)
   const now = today()
-  const history = pastMonthTotals.map((monthTotal, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - (pastMonthTotals.length - index), 1)
-    return { label: MONTH_SHORT[date.getMonth()], total: monthTotal }
+  // Totali i çdo muaji = shuma e faturave që kishin fillu deri në atë muaj (nga startDate)
+  const history = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1)
+    const key = monthKey(date)
+    const monthTotal = bills
+      .filter((bill) => !bill.startDate || bill.startDate.slice(0, 7) <= key)
+      .reduce((sum, bill) => sum + bill.amount, 0)
+    return { label: MONTH_SHORT[date.getMonth()], total: monthTotal, current: index === 5 }
   })
-  history.push({ label: MONTH_SHORT[now.getMonth()], total, current: true })
 
   return (
     <div className="flex flex-col gap-6">
