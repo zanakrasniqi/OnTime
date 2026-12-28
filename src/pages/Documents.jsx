@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
 import { useAuth } from '../context/authContext'
+import { ACTION_COSTS, canAddDocument, nextHigherTier } from '../utils/subscription'
+import LimitReachedDialog from '../components/subscription/LimitReachedDialog'
 import { getDocumentStatus } from '../utils/dateUtils'
 import AddDocumentForm from '../components/documents/AddDocumentForm'
 import DocumentFilters from '../components/documents/DocumentFilters'
@@ -16,7 +18,8 @@ function Documents() {
   const [showForm, setShowForm] = useState(false)
   // Dokumenti që po pret konfirmimin për fshirje
   const [toDelete, setToDelete] = useState(null)
-  const { requireAuth } = useAuth()
+  const { user, requireAuth, trackSpending } = useAuth()
+  const [showLimit, setShowLimit] = useState(false)
 
   // Renditi sipas datës dhe shto statusin te secili
   const sorted = [...documents]
@@ -54,7 +57,16 @@ function Documents() {
         </div>
         <button
           type="button"
-          onClick={() => (showForm ? setShowForm(false) : requireAuth(() => setShowForm(true)))}
+          onClick={() => {
+            if (showForm) { setShowForm(false); return }
+            requireAuth(() => {
+              if (!canAddDocument(user.tier, documents.length)) {
+                setShowLimit(true)
+              } else {
+                setShowForm(true)
+              }
+            })
+          }}
           className="inline-flex items-center gap-2 bg-white border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
         >
           {showForm ? <X size={16} /> : <Plus size={16} />}
@@ -64,7 +76,10 @@ function Documents() {
 
       {showForm && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <AddDocumentForm onAdded={handleAdded} />
+          <AddDocumentForm onAdded={async (id) => {
+            await trackSpending(ACTION_COSTS.addDocument)
+            handleAdded(id)
+          }} />
         </div>
       )}
 
@@ -91,6 +106,13 @@ function Documents() {
           confirmLabel="Po, fshije"
           onConfirm={() => deleteDocument(toDelete.id)}
           onClose={() => setToDelete(null)}
+        />
+      )}
+      {showLimit && (
+        <LimitReachedDialog
+          currentTier={user.tier}
+          suggestedTier={nextHigherTier(user.tier) ?? user.tier}
+          onClose={() => setShowLimit(false)}
         />
       )}
     </div>

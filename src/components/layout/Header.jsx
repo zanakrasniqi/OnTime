@@ -4,7 +4,7 @@ import { Clock, LogOut } from 'lucide-react'
 import { useAuth } from '../../context/authContext'
 import ConfirmDialog from '../ui/ConfirmDialog'
 
-const links = [
+const baseLinks = [
   { to: '/', label: 'Ballina' },
   { to: '/dokumentet', label: 'Dokumentet' },
   { to: '/faturat', label: 'Faturat' },
@@ -33,7 +33,7 @@ function Header() {
         {/* Menuja shfaqet vetëm për përdoruesit e kyçur */}
         {user && (
           <nav className="flex flex-wrap gap-2">
-            {links.map((link) => (
+            {[...baseLinks, ...(user.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : [])].map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
