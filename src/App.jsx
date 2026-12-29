@@ -4,6 +4,7 @@ import RequireUser from './components/auth/RequireUser'
 import RequireAdmin from './components/auth/RequireAdmin'
 import Home from './pages/Home'
 import Documents from './pages/Documents'
+import Renewal from './pages/Renewal'
 import Bills from './pages/Bills'
 import Calendar from './pages/Calendar'
 import Login from './pages/Login'
@@ -21,6 +22,7 @@ function App() {
         {/* Vetëm për përdoruesit e kyçur */}
         <Route element={<RequireUser />}>
           <Route path="dokumentet" element={<Documents />} />
+          <Route path="dokumentet/:id/pergatit" element={<Renewal />} />
           <Route path="faturat" element={<Bills />} />
           <Route path="kalendari" element={<Calendar />} />
           <Route path="oferta" element={<Subscription />} />
