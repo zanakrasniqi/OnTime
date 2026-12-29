@@ -72,10 +72,10 @@ function DataProvider({ children }) {
   const replaceIn = (list, updated) => list.map((item) => (item.id === updated.id ? updated : item))
 
   // ---- Dokumentet ----
-  function addDocument({ name, issueDate, expiryDate }) {
+  function addDocument({ name, category, issueDate, expiryDate }) {
     return save(async () => {
       // userId: dokumenti i përket përdoruesit që e shtoi
-      const created = await api.post('/documents', { userId, name, issueDate, expiryDate, checklist: [] })
+      const created = await api.post('/documents', { userId, name, category: category ?? 'tjetër', issueDate, expiryDate, checklist: [] })
       setDocuments((prev) => [...prev, created])
       return created.id
     })
