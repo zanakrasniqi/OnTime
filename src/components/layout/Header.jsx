@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Clock, LogOut } from 'lucide-react'
+import { Clock, LogOut, Sparkles } from 'lucide-react'
 import { useAuth } from '../../context/authContext'
+import { TIERS } from '../../utils/subscription'
 import ConfirmDialog from '../ui/ConfirmDialog'
 
 const baseLinks = [
@@ -10,6 +11,13 @@ const baseLinks = [
   { to: '/faturat', label: 'Faturat' },
   { to: '/kalendari', label: 'Kalendari' },
 ]
+
+// Ngjyrat e badge-it të nivelit sipas tier-it
+const tierBadgeStyles = {
+  max: 'bg-brand-light text-brand',
+  pro: 'bg-blue-50 text-blue-800',
+  free: 'bg-gray-100 text-gray-700',
+}
 
 function Header() {
   const { user, logout } = useAuth()
@@ -21,6 +29,11 @@ function Header() {
     navigate('/')
     logout()
   }
+
+  // Niveli aktual i përdoruesit (p.sh. OnTime Free)
+  const tier = user ? TIERS[user.tier] : null
+  // Niveli më i lartë se "Max" s'ekziston, kështu që te përdoruesit Max nuk shtyjmë upgrade
+  const canUpgrade = user && user.tier !== 'max'
 
   return (
     <header className="bg-white border-b border-gray-200">
@@ -51,14 +64,42 @@ function Header() {
         )}
 
         {user ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-muted">
-              Përshëndetje, <span className="font-semibold text-ink">{user.name}</span>
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Butoni i ofertës: "Përmirëso planin" për Free/Pro, link i thjeshtë për Max */}
+            {canUpgrade ? (
+              <Link
+                to="/oferta"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-sm font-semibold bg-brand text-white hover:opacity-90 cursor-pointer"
+              >
+                <Sparkles size={16} />
+                Përmirëso planin
+              </Link>
+            ) : (
+              <Link
+                to="/oferta"
+                aria-label="Menaxho planin tënd"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium text-muted hover:bg-gray-100"
+              >
+                <Sparkles size={16} />
+                Plani
+              </Link>
+            )}
+
+            {/* Emri + niveli, si te ChatGPT ("Ana · Free") */}
+            <Link
+              to="/oferta"
+              className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-gray-100 cursor-pointer"
+            >
+              <span className="text-sm font-semibold text-ink">{user.name}</span>
+              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tierBadgeStyles[tier.key]}`}>
+                {tier.name.replace('OnTime ', '')}
+              </span>
+            </Link>
+
             <button
               type="button"
               onClick={() => setConfirmLogout(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-sm font-semibold border border-gray-300 text-ink hover:bg-gray-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold border border-gray-300 text-ink hover:bg-gray-50 cursor-pointer"
             >
               <LogOut size={16} />
               Dil
