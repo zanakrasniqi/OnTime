@@ -1,9 +1,43 @@
 @import "tailwindcss";
 
+/* Fontet Manrope + Inter nga Google Fonts (Fjalori "Modern Editorial Utility") */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
 @theme {
+  /* --- Paleta "Modern Editorial Utility" nga dizajnerja --- */
   --color-brand: #1E3A5F;
   --color-brand-light: #E8EEF6;
-  --color-page: #F4F6F9;
-  --color-ink: #1B2430;
-  --color-muted: #5B6575;
+  --color-page: #F8F7F4;
+  --color-ink: #23313D;
+  --color-ink-soft: #66717E;
+  --color-muted: #66717E;
+  --color-border: #E2E5E8;
+  --color-surface: #FFFFFF;
+
+  /* Statuset sipas dizajneres */
+  --color-success: #3D7564;
+  --color-success-soft: #E6F0ED;
+  --color-warning: #B77932;
+  --color-warning-soft: #F8EDE1;
+  --color-danger: #B54848;
+  --color-danger-soft: #F8E6E6;
+
+  /* Fontet */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Body me font sistem + canvas warm */
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Titujt me font display */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
