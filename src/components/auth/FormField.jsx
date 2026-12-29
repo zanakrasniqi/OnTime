@@ -16,10 +16,10 @@ function FormField({ label, type = 'text', value, onChange, error, autoComplete,
         placeholder={placeholder}
         aria-invalid={error ? 'true' : 'false'}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`border rounded-md px-3 py-2.5 ${error ? 'border-red-600' : 'border-gray-300'}`}
+        className={`border rounded-md px-3 py-2.5 ${error ? 'border-danger' : 'border-border'}`}
       />
       {error && (
-        <p id={`${id}-error`} className="text-sm text-red-700">{error}</p>
+        <p id={`${id}-error`} className="text-sm text-danger">{error}</p>
       )}
     </div>
   )

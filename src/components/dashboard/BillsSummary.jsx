@@ -7,7 +7,7 @@ function BillsSummary({ bills }) {
   const total = bills.reduce((sum, bill) => sum + bill.amount, 0)
 
   return (
-    <section className="bg-white border border-gray-200 rounded-lg p-6">
+    <section className="bg-white border border-border rounded-lg p-6">
       <div className="flex items-center justify-between gap-2 mb-4">
         <h2 className="text-lg font-semibold">Faturat · {MONTH_NAMES[today().getMonth()]}</h2>
         <Link to="/faturat" className="text-sm font-medium text-brand hover:underline">
@@ -26,7 +26,7 @@ function BillsSummary({ bills }) {
                 <span className="flex items-center gap-1.5">
                   {bill.name}
                   {paid && (
-                    <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-green-800">
+                    <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success">
                       <Check size={14} aria-hidden="true" />
                       paguar
                     </span>
@@ -36,7 +36,7 @@ function BillsSummary({ bills }) {
               </li>
             )
           })}
-          <li className="flex justify-between gap-3 border-t border-gray-200 pt-3 font-bold">
+          <li className="flex justify-between gap-3 border-t border-border pt-3 font-bold">
             <span>Totali</span>
             <span>€{total.toFixed(2)}</span>
           </li>

@@ -52,8 +52,8 @@ function ReminderBanner() {
   if (reminders.length === 0 || dismissed) return null
 
   return (
-    <div role="status" className="bg-orange-50 border-b border-orange-200">
-      <div className="max-w-6xl mx-auto px-8 py-3 flex flex-wrap items-center gap-3 text-sm text-orange-900">
+    <div role="status" className="bg-warning-soft border-b border-warning">
+      <div className="max-w-6xl mx-auto px-8 py-3 flex flex-wrap items-center gap-3 text-sm text-warning">
         <Bell size={18} aria-hidden="true" className="shrink-0" />
         <div className="flex-1 min-w-48">
           <span className="font-semibold">Kujtesë: </span>
@@ -64,7 +64,7 @@ function ReminderBanner() {
           <button
             type="button"
             onClick={enableNotifications}
-            className="px-3 py-1.5 rounded-md border border-orange-300 bg-white font-semibold hover:bg-orange-100 cursor-pointer"
+            className="px-3 py-1.5 rounded-md border border-warning bg-white font-semibold hover:bg-warning-soft cursor-pointer"
           >
             Aktivizo njoftimet
           </button>
@@ -74,7 +74,7 @@ function ReminderBanner() {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Mbyll kujtesën"
-          className="p-1.5 rounded-md hover:bg-orange-100 cursor-pointer"
+          className="p-1.5 rounded-md hover:bg-warning-soft cursor-pointer"
         >
           <X size={16} />
         </button>

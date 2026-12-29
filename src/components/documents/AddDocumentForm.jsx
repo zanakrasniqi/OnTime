@@ -1,11 +1,13 @@
 import { useId, useState } from 'react'
 import { useData } from '../../context/dataContext'
+import { DOCUMENT_CATEGORIES, guessCategory } from '../../utils/documentCategories'
 import { todayString } from '../../utils/dateUtils'
 
 function AddDocumentForm({ onAdded }) {
   const { addDocument } = useData()
   const id = useId()
   const [name, setName] = useState('')
+  const [category, setCategory] = useState('tjetër')
   const [issueDate, setIssueDate] = useState(todayString)
   const [expiryDate, setExpiryDate] = useState('')
   const [error, setError] = useState('')
@@ -19,10 +21,11 @@ function AddDocumentForm({ onAdded }) {
       return
     }
 
-    const newId = await addDocument({ name: name.trim(), issueDate, expiryDate })
+    const newId = await addDocument({ name: name.trim(), category, issueDate, expiryDate })
     if (newId === null) return // gabimi shfaqet nga DataProvider
 
     setName('')
+    setCategory('tjetër')
     setIssueDate(todayString())
     setExpiryDate('')
     setError('')
@@ -38,11 +41,25 @@ function AddDocumentForm({ onAdded }) {
             id={`${id}-name`}
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => { setName(e.target.value); setCategory(guessCategory(e.target.value)) }}
             placeholder="p.sh. Pasaporta"
             required
-            className="border border-gray-300 rounded-md px-3 py-2.5"
+            className="border border-border rounded-md px-3 py-2.5"
           />
+        </div>
+
+        <div className="flex flex-col gap-1 w-48">
+          <label htmlFor={`${id}-category`} className="text-sm font-medium">Kategoria</label>
+          <select
+            id={`${id}-category`}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="border border-border rounded-md px-3 py-2.5 bg-white"
+          >
+            {Object.values(DOCUMENT_CATEGORIES).map((c) => (
+              <option key={c.key} value={c.key}>{c.label}</option>
+            ))}
+          </select>
         </div>
 
         <div className="flex flex-col gap-1">
@@ -53,7 +70,7 @@ function AddDocumentForm({ onAdded }) {
             value={issueDate}
             onChange={(e) => setIssueDate(e.target.value)}
             required
-            className="border border-gray-300 rounded-md px-3 py-2.5"
+            className="border border-border rounded-md px-3 py-2.5"
           />
         </div>
 
@@ -65,7 +82,7 @@ function AddDocumentForm({ onAdded }) {
             value={expiryDate}
             onChange={(e) => setExpiryDate(e.target.value)}
             required
-            className="border border-gray-300 rounded-md px-3 py-2.5"
+            className="border border-border rounded-md px-3 py-2.5"
           />
         </div>
 
@@ -77,7 +94,7 @@ function AddDocumentForm({ onAdded }) {
         </button>
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </form>
   )
 }

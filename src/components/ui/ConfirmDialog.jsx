@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Modal from './Modal'
 
 const confirmStyles = {
-  danger: 'bg-red-700 text-white hover:bg-red-800',
+  danger: 'bg-danger text-white hover:bg-danger',
   primary: 'bg-brand text-white hover:opacity-90',
 }
 
@@ -25,7 +25,7 @@ function ConfirmDialog({ title, message, confirmLabel, tone = 'danger', onConfir
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2.5 rounded-md border border-gray-300 text-sm font-semibold text-ink hover:bg-gray-50 cursor-pointer"
+          className="px-4 py-2.5 rounded-md border border-border text-sm font-semibold text-ink hover:bg-page cursor-pointer"
         >
           Anulo
         </button>

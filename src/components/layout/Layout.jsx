@@ -18,7 +18,7 @@ function Layout() {
       {user && <ReminderBanner />}
       <main className="max-w-6xl mx-auto px-8 pt-8 pb-28">
         {user && error && (
-          <p role="alert" className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <p role="alert" className="mb-6 rounded-md border border-danger bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}

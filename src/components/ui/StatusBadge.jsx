@@ -1,8 +1,8 @@
 const styles = {
-  expired: 'bg-red-50 text-red-700',
-  soon: 'bg-orange-50 text-orange-800',
-  ok: 'bg-green-50 text-green-800',
-  paid: 'bg-green-50 text-green-800',
+  expired: 'bg-danger-soft text-danger',
+  soon: 'bg-warning-soft text-warning',
+  ok: 'bg-success-soft text-success',
+  paid: 'bg-success-soft text-success',
   upcoming: 'bg-brand-light text-brand',
 }
 

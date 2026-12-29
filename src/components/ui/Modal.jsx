@@ -33,7 +33,7 @@ function Modal({ title, onClose, size = 'md', children }) {
             type="button"
             onClick={onClose}
             aria-label="Mbyll"
-            className="p-2 rounded-md text-gray-500 hover:bg-gray-100 cursor-pointer"
+            className="p-2 rounded-md text-gray-500 hover:bg-page cursor-pointer"
           >
             <X size={20} />
           </button>

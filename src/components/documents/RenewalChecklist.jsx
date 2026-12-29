@@ -4,9 +4,9 @@ import { useData } from '../../context/dataContext'
 import { formatDate, getDocumentStatus } from '../../utils/dateUtils'
 
 const toneClasses = {
-  expired: 'text-red-700',
-  soon: 'text-orange-800',
-  ok: 'text-green-800',
+  expired: 'text-danger',
+  soon: 'text-warning',
+  ok: 'text-success',
 }
 
 function RenewalChecklist({ document }) {
@@ -15,7 +15,7 @@ function RenewalChecklist({ document }) {
 
   if (!document) {
     return (
-      <aside className="bg-white border border-gray-200 rounded-lg p-6 text-sm text-muted">
+      <aside className="bg-white border border-border rounded-lg p-6 text-sm text-muted">
         Zgjedh një dokument nga tabela për me pa çka të duhet për ripërtëritje.
       </aside>
     )
@@ -33,7 +33,7 @@ function RenewalChecklist({ document }) {
   }
 
   return (
-    <aside className="bg-white border border-gray-200 rounded-lg p-6">
+    <aside className="bg-white border border-border rounded-lg p-6">
       <div className={`text-xs font-bold uppercase tracking-wide ${toneClasses[status.key]}`}>
         {status.label}
       </div>
@@ -65,7 +65,7 @@ function RenewalChecklist({ document }) {
                 type="button"
                 onClick={() => deleteChecklistItem(document.id, item.id)}
                 aria-label={`Hiq ${item.label}`}
-                className="p-1.5 rounded-md text-gray-400 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                className="p-1.5 rounded-md text-gray-400 hover:bg-danger-soft hover:text-danger cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -76,7 +76,7 @@ function RenewalChecklist({ document }) {
 
       {total > 0 && (
         <div className="mt-4">
-          <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+          <div className="h-2 rounded-full bg-page overflow-hidden">
             <div
               className="h-full rounded-full bg-brand transition-all"
               style={{ width: `${(done / total) * 100}%` }}
@@ -88,7 +88,7 @@ function RenewalChecklist({ document }) {
         </div>
       )}
 
-      <form onSubmit={handleAdd} className="mt-5 pt-4 border-t border-gray-200 flex gap-2">
+      <form onSubmit={handleAdd} className="mt-5 pt-4 border-t border-border flex gap-2">
         <label htmlFor="checklist-new-item" className="sr-only">Hap i ri</label>
         <input
           id="checklist-new-item"
@@ -96,7 +96,7 @@ function RenewalChecklist({ document }) {
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Shto hap të ri"
-          className="flex-1 min-w-0 border border-gray-300 rounded-md px-3 py-2 text-sm"
+          className="flex-1 min-w-0 border border-border rounded-md px-3 py-2 text-sm"
         />
         <button
           type="submit"

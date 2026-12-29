@@ -2,10 +2,10 @@ import { WEEKDAYS, buildMonthCells } from '../../utils/calendarUtils'
 import { today } from '../../utils/dateUtils'
 
 const chipClasses = {
-  expired: 'bg-red-50 text-red-700',
-  soon: 'bg-orange-50 text-orange-800',
-  ok: 'bg-green-50 text-green-800',
-  paid: 'bg-green-50 text-green-800',
+  expired: 'bg-danger-soft text-danger',
+  soon: 'bg-warning-soft text-warning',
+  ok: 'bg-success-soft text-success',
+  paid: 'bg-success-soft text-success',
   upcoming: 'bg-brand-light text-brand',
 }
 
@@ -41,7 +41,7 @@ function CalendarGrid({ year, monthIndex, events }) {
             <div
               key={day}
               className={`min-h-24 min-w-0 rounded-md p-1.5 sm:p-2 ${
-                isToday ? 'bg-white border-2 border-brand' : 'bg-gray-50 border border-gray-100'
+                isToday ? 'bg-white border-2 border-brand' : 'bg-page border border-border'
               }`}
             >
               <div

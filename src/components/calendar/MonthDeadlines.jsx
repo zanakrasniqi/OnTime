@@ -1,10 +1,10 @@
 import { MONTH_SHORT } from '../../utils/dateUtils'
 
 const toneClasses = {
-  expired: 'text-red-700 font-medium',
-  soon: 'text-orange-800 font-medium',
-  ok: 'text-green-800',
-  paid: 'text-green-800',
+  expired: 'text-danger font-medium',
+  soon: 'text-warning font-medium',
+  ok: 'text-success',
+  paid: 'text-success',
   upcoming: 'text-muted',
 }
 
@@ -24,7 +24,7 @@ function EventLine({ event, monthIndex }) {
 
 function MonthDeadlines({ events, monthIndex, nextMonthEvents, nextMonthIndex }) {
   return (
-    <aside className="bg-white border border-gray-200 rounded-lg p-6">
+    <aside className="bg-white border border-border rounded-lg p-6">
       <h2 className="text-lg font-semibold mb-4">Afatet e muajit</h2>
 
       {events.length === 0 ? (
@@ -38,7 +38,7 @@ function MonthDeadlines({ events, monthIndex, nextMonthEvents, nextMonthIndex })
       )}
 
       {nextMonthEvents.length > 0 && (
-        <div className="mt-5 pt-4 border-t border-gray-200">
+        <div className="mt-5 pt-4 border-t border-border">
           <div className="text-[13px] font-medium text-muted mb-2">Dokumente në muajin tjetër</div>
           <ul className="flex flex-col gap-3.5 text-sm">
             {nextMonthEvents.map((event) => (

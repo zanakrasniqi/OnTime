@@ -3,50 +3,33 @@ import { Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
 import { useAuth } from '../context/authContext'
 import { ACTION_COSTS, canAddDocument, nextHigherTier } from '../utils/subscription'
-import LimitReachedDialog from '../components/subscription/LimitReachedDialog'
 import { getDocumentStatus } from '../utils/dateUtils'
 import AddDocumentForm from '../components/documents/AddDocumentForm'
 import DocumentFilters from '../components/documents/DocumentFilters'
 import DocumentsTable from '../components/documents/DocumentsTable'
-import RenewalChecklist from '../components/documents/RenewalChecklist'
+import LimitReachedDialog from '../components/subscription/LimitReachedDialog'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 
 function Documents() {
   const { documents, deleteDocument } = useData()
-  const [filter, setFilter] = useState('all')
-  const [selectedId, setSelectedId] = useState(null)
-  const [showForm, setShowForm] = useState(false)
-  // Dokumenti që po pret konfirmimin për fshirje
-  const [toDelete, setToDelete] = useState(null)
   const { user, requireAuth, trackSpending } = useAuth()
+  const [filter, setFilter] = useState('all')
+  const [showForm, setShowForm] = useState(false)
+  const [toDelete, setToDelete] = useState(null)
   const [showLimit, setShowLimit] = useState(false)
 
-  // Renditi sipas datës dhe shto statusin te secili
   const sorted = [...documents]
     .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))
     .map((doc) => ({ ...doc, statusKey: getDocumentStatus(doc.expiryDate).key }))
 
   const counts = {
     all: sorted.length,
-    ok: sorted.filter((doc) => doc.statusKey === 'ok').length,
-    soon: sorted.filter((doc) => doc.statusKey === 'soon').length,
-    expired: sorted.filter((doc) => doc.statusKey === 'expired').length,
+    ok: sorted.filter((d) => d.statusKey === 'ok').length,
+    soon: sorted.filter((d) => d.statusKey === 'soon').length,
+    expired: sorted.filter((d) => d.statusKey === 'expired').length,
   }
 
-  const visible = filter === 'all' ? sorted : sorted.filter((doc) => doc.statusKey === filter)
-
-  // Nëse s'ke zgjedhë asnjë, shfaqet i pari që ka nevojë për vëmendje
-  const selected =
-    sorted.find((doc) => doc.id === selectedId) ??
-    sorted.find((doc) => doc.statusKey !== 'ok') ??
-    sorted[0] ??
-    null
-
-  function handleAdded(id) {
-    setShowForm(false)
-    setFilter('all')
-    setSelectedId(id)
-  }
+  const visible = filter === 'all' ? sorted : sorted.filter((d) => d.statusKey === filter)
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,14 +43,11 @@ function Documents() {
           onClick={() => {
             if (showForm) { setShowForm(false); return }
             requireAuth(() => {
-              if (!canAddDocument(user.tier, documents.length)) {
-                setShowLimit(true)
-              } else {
-                setShowForm(true)
-              }
+              if (!canAddDocument(user.tier, documents.length)) setShowLimit(true)
+              else setShowForm(true)
             })
           }}
-          className="inline-flex items-center gap-2 bg-white border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
+          className="inline-flex items-center gap-2 bg-surface border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
         >
           {showForm ? <X size={16} /> : <Plus size={16} />}
           {showForm ? 'Mbyll' : 'Shto dokument'}
@@ -75,29 +55,18 @@ function Documents() {
       </div>
 
       {showForm && (
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <AddDocumentForm onAdded={async (id) => {
+        <div className="bg-surface border border-border rounded-xl p-6">
+          <AddDocumentForm onAdded={async () => {
             await trackSpending(ACTION_COSTS.addDocument)
-            handleAdded(id)
+            setShowForm(false)
+            setFilter('all')
           }} />
         </div>
       )}
 
       <DocumentFilters value={filter} counts={counts} onChange={setFilter} />
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex-[999_1_560px] min-w-0">
-          <DocumentsTable
-            documents={visible}
-            selectedId={selected?.id}
-            onSelect={setSelectedId}
-            onDelete={setToDelete}
-          />
-        </div>
-        <div className="flex-[1_1_300px]">
-          <RenewalChecklist key={selected?.id} document={selected} />
-        </div>
-      </div>
+      <DocumentsTable documents={visible} onDelete={setToDelete} />
 
       {toDelete && (
         <ConfirmDialog
