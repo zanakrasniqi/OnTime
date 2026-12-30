@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Clock, LogOut, Menu, Sparkles, X } from 'lucide-react'
+import { Clock, LogOut, Menu, Settings, Sparkles, X } from 'lucide-react'
 import { useAuth } from '../../context/authContext'
 import { TIERS } from '../../utils/subscription'
 import ConfirmDialog from '../ui/ConfirmDialog'
+import SearchTrigger from '../search/SearchTrigger'
 
 const baseLinks = [
   { to: '/', label: 'Ballina' },
@@ -67,6 +68,7 @@ function Header() {
           {user ? (
             <>
               <div className="hidden sm:flex items-center gap-2">
+                <SearchTrigger />
                 {canUpgrade ? (
                   <Link
                     to="/oferta"
@@ -93,6 +95,14 @@ function Header() {
                   <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tierBadgeStyles[tier.key]}`}>
                     {tier.name.replace('OnTime ', '')}
                   </span>
+                </Link>
+
+                <Link
+                  to="/cilesimet"
+                  aria-label="Cilësimet"
+                  className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-semibold border border-border text-ink-soft hover:bg-page cursor-pointer"
+                >
+                  <Settings size={16} />
                 </Link>
 
                 <button
@@ -160,6 +170,14 @@ function Header() {
               </NavLink>
             ))}
             <div className="mt-2 border-t border-border pt-2 flex flex-col gap-1">
+              <Link
+                to="/cilesimet"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2 px-3 py-2.5 rounded-md text-base font-medium hover:bg-page"
+              >
+                <Settings size={16} />
+                Cilësimet
+              </Link>
               <Link
                 to="/oferta"
                 onClick={() => setMobileOpen(false)}
