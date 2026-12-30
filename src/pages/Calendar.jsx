@@ -40,13 +40,13 @@ function Calendar() {
       </div>
 
       <div className="flex flex-wrap items-start gap-6">
-        <section className="flex-[999_1_560px] min-w-0 bg-white border border-gray-200 rounded-lg p-4 sm:p-6">
+        <section className="flex-[999_1_560px] min-w-0 bg-white border border-border rounded-lg p-4 sm:p-6">
           <div className="flex items-center justify-between gap-3 mb-5">
             <button
               type="button"
               onClick={() => changeMonth(-1)}
               aria-label="Muaji i kaluar"
-              className="size-11 grid place-items-center rounded-md border border-gray-200 hover:bg-gray-50 cursor-pointer"
+              className="size-11 grid place-items-center rounded-md border border-border hover:bg-page cursor-pointer"
             >
               <ChevronLeft size={18} />
             </button>
@@ -70,7 +70,7 @@ function Calendar() {
               type="button"
               onClick={() => changeMonth(1)}
               aria-label="Muaji tjetër"
-              className="size-11 grid place-items-center rounded-md border border-gray-200 hover:bg-gray-50 cursor-pointer"
+              className="size-11 grid place-items-center rounded-md border border-border hover:bg-page cursor-pointer"
             >
               <ChevronRight size={18} />
             </button>

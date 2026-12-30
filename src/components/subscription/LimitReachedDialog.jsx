@@ -18,7 +18,7 @@ function LimitReachedDialog({ currentTier, suggestedTier, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2.5 rounded-md border border-gray-300 text-sm font-semibold text-ink hover:bg-gray-50 cursor-pointer"
+          className="px-4 py-2.5 rounded-md border border-border text-sm font-semibold text-ink hover:bg-page cursor-pointer"
         >
           Më vonë
         </button>

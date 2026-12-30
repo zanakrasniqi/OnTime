@@ -16,7 +16,7 @@ function AuthModal({ onClose, onSuccess }) {
     <Modal title={mode === 'login' ? 'Kyçu' : 'Regjistrohu'} onClose={onClose} size="sm">
       <p className="text-sm text-muted">Për me shtu dokumente ose fatura, duhet me u kyç.</p>
 
-      <div role="group" aria-label="Kyçu ose regjistrohu" className="mt-4 flex gap-1 rounded-md border border-gray-200 bg-gray-50 p-1">
+      <div role="group" aria-label="Kyçu ose regjistrohu" className="mt-4 flex gap-1 rounded-md border border-border bg-page p-1">
         {modes.map((option) => (
           <button
             key={option.key}

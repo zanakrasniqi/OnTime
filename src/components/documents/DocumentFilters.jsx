@@ -19,7 +19,7 @@ function DocumentFilters({ value, counts, onChange }) {
             className={`min-h-11 px-4 rounded-full border text-sm cursor-pointer ${
               active
                 ? 'bg-brand border-brand text-white font-semibold'
-                : 'bg-white border-gray-300 text-ink font-medium hover:bg-gray-50'
+                : 'bg-white border-border text-ink font-medium hover:bg-page'
             }`}
           >
             {filter.label} ({counts[filter.key]})

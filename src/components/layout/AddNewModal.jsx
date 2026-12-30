@@ -41,7 +41,7 @@ function AddNewModal({ onClose }) {
 
   return (
     <Modal title="Shto të ri" onClose={onClose}>
-      <div role="group" aria-label="Çka po shton?" className="inline-flex gap-1 rounded-md border border-gray-200 bg-gray-50 p-1">
+      <div role="group" aria-label="Çka po shton?" className="inline-flex gap-1 rounded-md border border-border bg-page p-1">
         {types.map((option) => (
           <button
             key={option.key}

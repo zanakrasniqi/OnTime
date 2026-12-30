@@ -7,13 +7,13 @@ import StatCard from '../components/ui/StatCard'
 
 const tierBadgeStyles = {
   max: 'bg-brand-light text-brand',
-  pro: 'bg-blue-50 text-blue-800',
-  free: 'bg-gray-100 text-gray-700',
+  pro: 'bg-brand-light text-brand',
+  free: 'bg-page text-gray-700',
 }
 
 const roleBadgeStyles = {
-  admin: 'bg-orange-50 text-orange-800',
-  user: 'bg-gray-100 text-gray-600',
+  admin: 'bg-warning-soft text-warning',
+  user: 'bg-page text-gray-600',
 }
 
 // Faqja e super admin-it: lista e të gjithë përdoruesve dhe përmbledhje e abonimeve
@@ -36,7 +36,7 @@ function Admin() {
   }, [])
 
   if (loading) return <p className="text-muted">Duke i ngarku përdoruesit…</p>
-  if (error) return <p className="text-red-700">{error}</p>
+  if (error) return <p className="text-danger">{error}</p>
 
   const totalUsers = users.length
   const payingUsers = users.filter((u) => (u.tier ?? 'max') !== 'free').length
@@ -45,7 +45,7 @@ function Admin() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="size-11 grid place-items-center rounded-md bg-orange-50 text-orange-800">
+        <div className="size-11 grid place-items-center rounded-md bg-warning-soft text-warning">
           <ShieldCheck size={22} aria-hidden="true" />
         </div>
         <div>
@@ -60,8 +60,8 @@ function Admin() {
         <StatCard label="Dokumente dhe fatura" value={documents.length + bills.length} />
       </div>
 
-      <section className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <div className="flex items-center gap-2 p-5 border-b border-gray-200">
+      <section className="bg-white border border-border rounded-lg overflow-hidden">
+        <div className="flex items-center gap-2 p-5 border-b border-border">
           <Users size={18} aria-hidden="true" className="text-muted" />
           <h2 className="text-lg font-semibold">Përdoruesit</h2>
         </div>
@@ -71,7 +71,7 @@ function Admin() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] text-sm">
-              <thead className="bg-gray-50 text-xs font-semibold text-muted">
+              <thead className="bg-page text-xs font-semibold text-muted">
                 <tr>
                   <th className="text-left px-5 py-3">Emri</th>
                   <th className="text-left px-5 py-3">Email</th>
@@ -89,7 +89,7 @@ function Admin() {
                   const docCount = documents.filter((d) => d.userId === u.id).length
                   const billCount = bills.filter((b) => b.userId === u.id).length
                   return (
-                    <tr key={u.id} className="border-t border-gray-100">
+                    <tr key={u.id} className="border-t border-border">
                       <td className="px-5 py-3 font-semibold">{u.name}</td>
                       <td className="px-5 py-3 text-muted">{u.email}</td>
                       <td className="px-5 py-3 text-muted">

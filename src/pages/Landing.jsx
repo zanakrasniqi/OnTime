@@ -66,9 +66,9 @@ function Landing() {
           </div>
         </div>
 
-        <div className="flex-[1_1_360px] bg-white border border-gray-200 rounded-lg p-6 shadow-sm" aria-label="Shembull i pamjes së app-it">
+        <div className="flex-[1_1_360px] bg-white border border-border rounded-lg p-6 shadow-sm" aria-label="Shembull i pamjes së app-it">
           <div className="text-sm font-semibold text-muted">Çka po vjen</div>
-          <ul className="mt-3 divide-y divide-gray-100">
+          <ul className="mt-3 divide-y divide-border">
             {preview.map((item) => (
               <li key={item.name} className="flex items-center justify-between gap-3 py-3">
                 <div>
@@ -87,7 +87,7 @@ function Landing() {
         <h2 className="text-2xl font-bold">Çka mundesh me bo me OnTime</h2>
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {features.map((feature) => (
-            <div key={feature.title} className="bg-white border border-gray-200 rounded-lg p-6">
+            <div key={feature.title} className="bg-white border border-border rounded-lg p-6">
               <div className="size-11 grid place-items-center rounded-md bg-brand-light text-brand">
                 <feature.icon size={22} aria-hidden="true" />
               </div>
@@ -103,7 +103,7 @@ function Landing() {
         <h2 className="text-2xl font-bold">Si funksionon</h2>
         <ol className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
           {steps.map((step, index) => (
-            <li key={step.title} className="bg-white border border-gray-200 rounded-lg p-6">
+            <li key={step.title} className="bg-white border border-border rounded-lg p-6">
               <div className="size-9 grid place-items-center rounded-full bg-brand text-white font-bold">{index + 1}</div>
               <h3 className="mt-4 font-semibold">{step.title}</h3>
               <p className="mt-1 text-sm text-muted">{step.text}</p>

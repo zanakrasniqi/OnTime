@@ -76,7 +76,7 @@ function RegisterForm({ onSuccess }) {
       />
 
       {formError && (
-        <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{formError}</p>
+        <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-sm text-danger">{formError}</p>
       )}
 
       <button

@@ -8,9 +8,9 @@ function BillsTable({ bills, onTogglePaid, onDelete }) {
   const total = bills.reduce((sum, bill) => sum + bill.amount, 0)
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
+    <div className="bg-white border border-border rounded-lg overflow-x-auto">
       <div className="min-w-[720px]">
-        <div className={`${columns} px-6 py-3 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-muted`}>
+        <div className={`${columns} px-6 py-3 bg-page border-b border-border text-xs font-semibold text-muted`}>
           <div>Fatura</div>
           <div>Fillon më</div>
           <div>Shuma</div>
@@ -24,7 +24,7 @@ function BillsTable({ bills, onTogglePaid, onDelete }) {
         {bills.length === 0 ? (
           <p className="px-6 py-8 text-sm text-muted">Nuk ke asnjë faturë. Shto të parën.</p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-border">
             {bills.map((bill) => {
               const paid = isBillPaid(bill)
               return (
@@ -46,7 +46,7 @@ function BillsTable({ bills, onTogglePaid, onDelete }) {
                       aria-label={paid ? `Shëno ${bill.name} si të papaguar` : `Shëno ${bill.name} si të paguar`}
                       title={paid ? 'Shëno si të papaguar' : 'Shëno si të paguar'}
                       className={`p-2 rounded-md cursor-pointer ${
-                        paid ? 'text-green-700 bg-green-50' : 'text-gray-500 hover:bg-green-50 hover:text-green-700'
+                        paid ? 'text-success bg-success-soft' : 'text-gray-500 hover:bg-success-soft hover:text-success'
                       }`}
                     >
                       <Check size={18} />
@@ -55,7 +55,7 @@ function BillsTable({ bills, onTogglePaid, onDelete }) {
                       type="button"
                       onClick={() => onDelete(bill)}
                       aria-label={`Fshi ${bill.name}`}
-                      className="p-2 rounded-md text-gray-500 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                      className="p-2 rounded-md text-gray-500 hover:bg-danger-soft hover:text-danger cursor-pointer"
                     >
                       <Trash2 size={18} />
                     </button>

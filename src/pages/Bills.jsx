@@ -1,41 +1,41 @@
 import { useState } from 'react'
-import { Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
 import { useData } from '../context/dataContext'
 import { useAuth } from '../context/authContext'
 import { ACTION_COSTS } from '../utils/subscription'
-import { MONTH_SHORT, isBillPaid, monthKey, today } from '../utils/dateUtils'
+import { MONTH_NAMES, isBillPaid, monthKey, today } from '../utils/dateUtils'
 import StatCard from '../components/ui/StatCard'
 import AddBillForm from '../components/bills/AddBillForm'
-import BillsTable from '../components/bills/BillsTable'
+import BillsGroupedList from '../components/bills/BillsGroupedList'
 import MonthlyChart from '../components/bills/MonthlyChart'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 
+// Faturat — pamje mujore me grupime (Prompt 09)
 function Bills() {
   const { bills, deleteBill, toggleBillPaid } = useData()
-  const [showForm, setShowForm] = useState(false)
-  // Fatura që po pret konfirmimin për fshirje
-  const [toDelete, setToDelete] = useState(null)
   const { requireAuth, trackSpending } = useAuth()
-
-  // Renditi sipas ditës së pagesës
-  const sorted = [...bills].sort((a, b) => a.dueDay - b.dueDay)
-
-  // Llogaritjet për muajin aktual
-  const total = bills.reduce((sum, bill) => sum + bill.amount, 0)
-  const paid = bills.filter((bill) => isBillPaid(bill)).reduce((sum, bill) => sum + bill.amount, 0)
-  const unpaid = total - paid
-
-  // Grafiku: 5 muajt e kaluar + muaji aktual (live)
-  const now = today()
-  // Totali i çdo muaji = shuma e faturave që kishin fillu deri në atë muaj (nga startDate)
-  const history = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1)
-    const key = monthKey(date)
-    const monthTotal = bills
-      .filter((bill) => !bill.startDate || bill.startDate.slice(0, 7) <= key)
-      .reduce((sum, bill) => sum + bill.amount, 0)
-    return { label: MONTH_SHORT[date.getMonth()], total: monthTotal, current: index === 5 }
+  const [showForm, setShowForm] = useState(false)
+  const [toDelete, setToDelete] = useState(null)
+  // Muaji aktual që po shohim (sipas Prompt 09, selektor muaji)
+  const [viewDate, setViewDate] = useState(() => {
+    const now = today()
+    return { year: now.getFullYear(), month: now.getMonth() }
   })
+
+  const viewKey = monthKey(new Date(viewDate.year, viewDate.month, 1))
+  const isCurrentMonth = viewKey === monthKey()
+
+  function changeMonth(step) {
+    setViewDate((v) => {
+      const d = new Date(v.year, v.month + step, 1)
+      return { year: d.getFullYear(), month: d.getMonth() }
+    })
+  }
+
+  // Totalet për muajin që po shohim
+  const total = bills.reduce((sum, bill) => sum + bill.amount, 0)
+  const paid = bills.filter((bill) => isBillPaid(bill, viewKey)).reduce((sum, bill) => sum + bill.amount, 0)
+  const unpaid = total - paid
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,7 +47,7 @@ function Bills() {
         <button
           type="button"
           onClick={() => (showForm ? setShowForm(false) : requireAuth(() => setShowForm(true)))}
-          className="inline-flex items-center gap-2 bg-white border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
+          className="inline-flex items-center gap-2 bg-surface border border-brand text-brand text-sm font-semibold px-4 py-2.5 rounded-md hover:bg-brand-light cursor-pointer"
         >
           {showForm ? <X size={16} /> : <Plus size={16} />}
           {showForm ? 'Mbyll' : 'Shto faturë'}
@@ -55,13 +55,45 @@ function Bills() {
       </div>
 
       {showForm && (
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
+        <div className="bg-surface border border-border rounded-xl p-6">
           <AddBillForm onAdded={async () => {
             await trackSpending(ACTION_COSTS.addBill)
             setShowForm(false)
           }} />
         </div>
       )}
+
+      {/* Selektor i muajit — i dukshëm si i Kalendarit */}
+      <section className="bg-surface border border-border rounded-xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => changeMonth(-1)}
+          aria-label="Muaji i kaluar"
+          className="size-10 grid place-items-center rounded-md border border-border hover:bg-page cursor-pointer"
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <div className="text-lg font-bold">{MONTH_NAMES[viewDate.month]} {viewDate.year}</div>
+        <div className="flex items-center gap-2">
+          {!isCurrentMonth && (
+            <button
+              type="button"
+              onClick={() => { const n = today(); setViewDate({ year: n.getFullYear(), month: n.getMonth() }) }}
+              className="text-sm font-semibold text-brand px-3 py-1.5 rounded-md hover:bg-brand-light cursor-pointer"
+            >
+              Sot
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => changeMonth(1)}
+            aria-label="Muaji tjetër"
+            className="size-10 grid place-items-center rounded-md border border-border hover:bg-page cursor-pointer"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard label="Totali i muajit" value={`€${total.toFixed(2)}`} />
@@ -71,10 +103,17 @@ function Bills() {
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex-[999_1_560px] min-w-0">
-          <BillsTable bills={sorted} onTogglePaid={toggleBillPaid} onDelete={setToDelete} />
+          <BillsGroupedList
+            bills={bills}
+            monthKey={viewKey}
+            onTogglePaid={toggleBillPaid}
+            onDelete={setToDelete}
+          />
         </div>
-        <div className="flex-[1_1_300px]">
-          <MonthlyChart history={history} />
+        <div className="flex-[1_1_280px]">
+          <MonthlyChart
+            history={buildHistory(bills, viewDate)}
+          />
         </div>
       </div>
 
@@ -89,6 +128,21 @@ function Bills() {
       )}
     </div>
   )
+}
+
+// 6 muajt deri te muaji që po shohim, me totale të llogaritura prej faturave reale
+function buildHistory(bills, viewDate) {
+  const MONTH_SHORT = ['Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Korr', 'Gush', 'Sht', 'Tet', 'Nën', 'Dhj']
+  const history = []
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(viewDate.year, viewDate.month - i, 1)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    const monthTotal = bills
+      .filter((b) => !b.startDate || b.startDate.slice(0, 7) <= key)
+      .reduce((s, b) => s + b.amount, 0)
+    history.push({ label: MONTH_SHORT[d.getMonth()], total: monthTotal, current: i === 0 })
+  }
+  return history
 }
 
 export default Bills
