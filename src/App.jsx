@@ -10,6 +10,7 @@ import Calendar from './pages/Calendar'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Subscription from './pages/Subscription'
+import Settings from './pages/Settings'
 import Admin from './pages/Admin'
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
           <Route path="faturat" element={<Bills />} />
           <Route path="kalendari" element={<Calendar />} />
           <Route path="oferta" element={<Subscription />} />
+          <Route path="cilesimet" element={<Settings />} />
         </Route>
 
         <Route element={<RequireAdmin />}>
